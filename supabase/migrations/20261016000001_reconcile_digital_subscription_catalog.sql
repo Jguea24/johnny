@@ -1,5 +1,5 @@
 alter table public.services
-  add column offer_source text not null default 'THIRD_PARTY_AUTHORIZED'
+  add column if not exists offer_source text not null default 'THIRD_PARTY_AUTHORIZED'
     check (offer_source in ('SELF_PROVIDED', 'THIRD_PARTY_AUTHORIZED'));
 
 -- Require previously active digital listings to be reviewed under the updated

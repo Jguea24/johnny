@@ -77,6 +77,7 @@ export default function WhatsAppButton() {
     pathname === "/recuperar-contrasena" ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/auth") ||
+    pathname.startsWith("/citas") ||
     pathname.startsWith("/perfil") ||
     pathname.startsWith("/mis-solicitudes");
 

@@ -22,19 +22,31 @@ No agregues claves `service_role` a variables `NEXT_PUBLIC_*` ni al cliente.
 La aplicación no incluye credenciales; las funciones que requieren Supabase
 indican explícitamente cuándo falta la configuración.
 
-El envío público de contacto requiere `NEXT_PUBLIC_SITE_URL`,
-`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`,
-`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`,
-`SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL` y
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. En desarrollo, si no se define
-`NEXT_PUBLIC_SITE_URL`, se usa `http://localhost:3000`; se rechaza HTTP fuera
-de `localhost`, y producción requiere una URL HTTPS. Configura Turnstile para
-el hostname exacto de esa URL y obtén las claves desde el panel de Cloudflare.
-Obtén la URL REST y el token desde Upstash Redis y la service role key desde la
-configuración API de Supabase. La clave de servicio y los tokens se usan solo
-en el servidor; nunca deben llevar el prefijo `NEXT_PUBLIC_` ni exponerse al
-navegador. El formulario falla de forma cerrada si falta una credencial o si
-Turnstile, Upstash o Supabase no están disponibles.
+El formulario de contacto requiere `GOOGLE_APPS_SCRIPT_CONTACT_URL`. Estas
+variables son opcionales:
+
+- `SUPABASE_SERVICE_ROLE_KEY` guarda cada mensaje en la sección Mensajes del panel.
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` activan el captcha.
+  También necesitan `NEXT_PUBLIC_SITE_URL`.
+- `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` comparten el límite de
+  envíos entre servidores. Sin ellas, cada servidor lleva su propio límite en memoria.
+
+La clave de servicio y los tokens se usan solo en el servidor. No les pongas el
+prefijo `NEXT_PUBLIC_`.
+
+## Citas
+
+Los clientes reservan en `/citas/agendar` y cambian o cancelan sus citas desde
+`/citas/mis-citas`. En `/admin/citas` se confirman, completan o cancelan, y en
+`/admin/citas/disponibilidad` se publican y pausan las horas.
+
+Una hora puede publicarse en varios servicios. Al reservarla en uno, deja de
+estar libre en los demás. Las reglas están en
+`supabase/migrations/20261204000000_appointment_booking_rules.sql` y sus pruebas
+en `supabase/tests/appointments_test.sql` (`supabase test db`).
+
+Con `RESEND_API_KEY` y `RESEND_FROM_EMAIL` se envía un correo al solicitar,
+confirmar o cancelar una cita.
 
 ## Base de datos
 
@@ -115,8 +127,7 @@ concede ni reemplaza permisos.
 La aplicación incluye catálogos dinámicos, Auth SSR, perfil, contacto,
 solicitudes y administración sujetas a autorización de servidor y RLS. La
 propuesta local de endurecimiento de RLS para contacto y configuración aún no
-se ha aplicado. Las variables de Turnstile, Upstash y la clave de servidor se
-deben configurar antes de habilitar envíos públicos. Las operaciones contra
+se ha aplicado. Las operaciones contra
 Supabase, los permisos remotos, las cargas de archivos y los flujos de
 administración requieren pruebas manuales en un proyecto configurado antes de
 considerar el despliegue de producción.

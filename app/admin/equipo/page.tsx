@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminPage from "@/components/admin/AdminPage";
 import { requireAdmin } from "@/lib/auth/identity";
 import TeamManager from "@/components/admin/TeamManager";
 import type { Database } from "@/types/database";
@@ -19,43 +20,15 @@ export default async function AdminTeamPage() {
 
   if (error) {
     console.error(`Unable to load admin team. Supabase code: ${error.code}.`);
-    return (
-      <main>
-        <header className="mb-8">
-          <p className="section-eyebrow">
-            Administración
-          </p>
-          <h1 className="section-title">Equipo</h1>
-        </header>
-        <p
-          className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-5 text-sm leading-6 text-rose-200"
-          role="alert"
-        >
-          No fue posible cargar el equipo. Comprueba que la migración local de
-          equipo esté aplicada en este proyecto Supabase y que sus políticas
-          administrativas estén configuradas.
-        </p>
-      </main>
-    );
+    return <AdminPage title="Equipo" error="No se pudo cargar esta sección. Inténtalo de nuevo en unos minutos." />;
   }
 
   const members: Database["public"]["Tables"]["team_members"]["Row"][] =
     data ?? [];
 
   return (
-    <main>
-      <header className="mb-8">
-        <p className="section-eyebrow">
-          Administración
-        </p>
-        <h1 className="section-title">Equipo</h1>
-        <p className="mt-3 max-w-3xl text-slate-400">
-          Edita la presentación del fundador y administra colaboradores reales.
-          Un perfil incompleto permanece como borrador hasta tener los datos y
-          una fotografía válidos.
-        </p>
-      </header>
+    <AdminPage title="Equipo" description="Perfil del fundador y colaboradores que aparecen en la web.">
       <TeamManager members={members} />
-    </main>
+    </AdminPage>
   );
 }

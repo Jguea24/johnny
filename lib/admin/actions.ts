@@ -5,7 +5,6 @@ import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { validateMediaFile } from "@/lib/admin/media-validation";
 import { requireAdmin } from "@/lib/auth/identity";
-import { isMissingServiceKindColumn } from "@/lib/service-kind";
 import { publicSiteSettingKeys } from "@/lib/site-settings";
 import type {
   CategoryType,
@@ -275,7 +274,10 @@ export async function adminMutationAction(
           console.error(`Admin digital service duplication lookup failed. Supabase code: ${loadError?.code ?? "NO_ROW"}.`);
           return { error: "No se pudo cargar el producto para duplicarlo." };
         }
-        const { id: _id, created_at: _createdAt, updated_at: _updatedAt, ...originalFields } = original;
+        const originalFields: Partial<typeof original> = { ...original };
+        delete originalFields.id;
+        delete originalFields.created_at;
+        delete originalFields.updated_at;
         const duplicateTitle = `${original.title.slice(0, 172).trimEnd()} (copia)`;
         const baseSlug = `${original.slug.slice(0, 113).replace(/-+$/, "")}-copia`;
         let duplicateSlug = baseSlug;
@@ -297,6 +299,8 @@ export async function adminMutationAction(
           .from("services")
           .insert({
             ...originalFields,
+            short_description: original.short_description,
+            description: original.description,
             title: duplicateTitle,
             slug: duplicateSlug,
             status: "DRAFT",
@@ -314,10 +318,7 @@ export async function adminMutationAction(
         if (serviceKind !== "DIGITAL") {
           const id = idSchema.safeParse(recordId);
           if (!id.success) return { error: "El servicio seleccionado no es válido." };
-          let deleteResult = await supabase.from("services").delete().eq("id", id.data).eq("service_kind", serviceKind).select("id").maybeSingle();
-          if (deleteResult.error && isMissingServiceKindColumn(deleteResult.error)) {
-            deleteResult = await supabase.from("services").delete().eq("id", id.data).select("id").maybeSingle();
-          }
+          const deleteResult = await supabase.from("services").delete().eq("id", id.data).eq("service_kind", serviceKind).select("id").maybeSingle();
           if (deleteResult.error || !deleteResult.data) {
             logDatabaseError("Admin service delete failed", deleteResult.error ?? {});
             return { error: "No se pudo eliminar el servicio. Verifica permisos y relaciones." };
@@ -620,30 +621,12 @@ export async function adminMutationAction(
           status: status.data,
           sort_order: sortOrder.data,
         };
-        const legacyInput = {
-          title: input.title,
-          slug: input.slug,
-          short_description: input.short_description,
-          description: input.description,
-          icon: input.icon,
-          image_url: input.image_url,
-          category_id: input.category_id,
-          price: input.price,
-          status: input.status,
-          sort_order: input.sort_order,
-        };
         if (operation === "create") {
           const insertInput = serviceKind === "DIGITAL" && status.data === "ACTIVE"
             ? { ...input, status: "DRAFT" as const }
             : input;
-          let insertResult = await supabase.from("services").insert(insertInput).select("id").single();
-          if (insertResult.error && isMissingServiceKindColumn(insertResult.error) && serviceKind === "TECHNOLOGICAL") {
-            insertResult = await supabase.from("services").insert(legacyInput).select("id").single();
-          }
+          const insertResult = await supabase.from("services").insert(insertInput).select("id").single();
           if (insertResult.error) {
-            if (serviceKind === "DIGITAL" && isMissingServiceKindColumn(insertResult.error)) {
-              return { error: "La sección digital requiere aplicar su migración antes de guardar servicios." };
-            }
             logDatabaseError("Admin service create failed", insertResult.error);
             return { error: serviceKind === "DIGITAL"
               ? serviceDatabaseError(insertResult.error, "No se pudo crear el servicio digital. Revisa los datos e inténtalo de nuevo.")
@@ -719,11 +702,7 @@ export async function adminMutationAction(
               }
             }
           } else {
-            let updateResult = await supabase.from("services").update(input).eq("id", id.data).eq("service_kind", serviceKind).select("id").maybeSingle();
-            if (updateResult.error && isMissingServiceKindColumn(updateResult.error)) {
-              updateResult = await supabase.from("services").update(legacyInput).eq("id", id.data).select("id").maybeSingle();
-            }
-            const { data, error } = updateResult;
+            const { data, error } = await supabase.from("services").update(input).eq("id", id.data).eq("service_kind", serviceKind).select("id").maybeSingle();
             if (error || !data) {
               console.error(`Admin service update failed. Supabase code: ${error?.code ?? "NO_ROW"}`);
               return { error: "No se pudo actualizar el servicio. Comprueba que el slug no esté en uso." };

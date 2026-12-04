@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 import AdminShell from "@/components/admin/AdminShell";
 import { requireAdmin } from "@/lib/auth/identity";
-import "./admin.css";
+import "../workspace.css";
 
 export const instant = false;
 
@@ -22,10 +22,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense
       fallback={
-        <main
-          className="min-h-screen bg-slate-50 px-4 py-16 text-center text-slate-700 sm:px-6 sm:py-24"
-          aria-busy="true"
-        >
+        <main className="workspace px-6 py-24 text-center text-slate-600" aria-busy="true">
           Verificando acceso administrativo…
         </main>
       }

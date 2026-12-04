@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import CreatePanel from "@/components/admin/CreatePanel";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import {
@@ -13,7 +14,7 @@ import type { Database } from "@/types/database";
 type TeamMember = Database["public"]["Tables"]["team_members"]["Row"];
 
 const inputClass = "field-control min-w-0";
-const labelClass = "mb-1.5 block text-xs font-medium text-slate-300";
+const labelClass = "mb-1.5 block text-xs font-medium text-slate-600";
 
 function ResultMessage({ state }: { state: TeamActionState }) {
   if (!state.error && !state.success && !state.warning) return null;
@@ -21,10 +22,10 @@ function ResultMessage({ state }: { state: TeamActionState }) {
     <div
       className={`space-y-1 rounded-lg border px-3 py-2 text-sm ${
         state.error
-          ? "border-rose-400/30 bg-rose-400/10 text-rose-200"
+          ? "border-red-200 bg-red-50 text-red-700"
           : state.warning
-            ? "border-amber-300/30 bg-amber-300/10 text-amber-100"
-            : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+            ? "border-amber-200 bg-amber-50 text-amber-800"
+            : "border-emerald-200 bg-emerald-50 text-emerald-700"
       }`}
       role={state.error ? "alert" : "status"}
       aria-live="polite"
@@ -112,8 +113,8 @@ function TeamMemberForm({
         <input type="hidden" name="member_id" value={member.id} />
       ) : null}
       <div className="grid min-w-0 content-start gap-4 sm:grid-cols-2">
-        <div className="border-b border-white/10 pb-2 sm:col-span-2">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-cyan-200">Datos básicos</h3>
+        <div className="border-b border-slate-200 pb-2 sm:col-span-2">
+          <h3 className="text-sm font-semibold text-sky-700">Datos básicos</h3>
           <p className="mt-1 text-xs text-slate-500">Nombre, cargo y especialidad visibles en el sitio.</p>
         </div>
         {founder ? (
@@ -197,8 +198,8 @@ function TeamMemberForm({
         {founder ? (
           <input type="hidden" name="slug" value="johnny-grefa" />
         ) : null}
-        <div className="border-b border-white/10 pb-2 sm:col-span-2">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-cyan-200">Presentación</h3>
+        <div className="border-b border-slate-200 pb-2 sm:col-span-2">
+          <h3 className="text-sm font-semibold text-sky-700">Presentación</h3>
         </div>
         <div className="sm:col-span-2">
           <label
@@ -219,8 +220,8 @@ function TeamMemberForm({
             Máximo 2.000 caracteres. Se requiere una presentación real para publicar.
           </p>
         </div>
-        <div className="border-b border-white/10 pb-2 sm:col-span-2">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-cyan-200">Enlaces profesionales</h3>
+        <div className="border-b border-slate-200 pb-2 sm:col-span-2">
+          <h3 className="text-sm font-semibold text-sky-700">Enlaces profesionales</h3>
           <p className="mt-1 text-xs text-slate-500">Añade solo enlaces públicos que quieras mostrar.</p>
         </div>
         <div>
@@ -257,8 +258,8 @@ function TeamMemberForm({
             className={inputClass}
           />
         </div>
-        <div className="border-b border-white/10 pb-2 sm:col-span-2">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-cyan-200">Fotografía y publicación</h3>
+        <div className="border-b border-slate-200 pb-2 sm:col-span-2">
+          <h3 className="text-sm font-semibold text-sky-700">Fotografía y publicación</h3>
         </div>
         <div>
           <label
@@ -275,7 +276,7 @@ function TeamMemberForm({
             onChange={(event) =>
               handleImageChange(event.currentTarget.files?.[0] ?? null)
             }
-            className="block min-h-11 w-full rounded-lg border border-white/10 bg-slate-950 px-2 py-2 text-xs text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-cyan-400 file:px-3 file:py-2 file:font-semibold file:text-slate-950"
+            className="block min-h-11 w-full rounded-lg border border-slate-200 bg-slate-100 px-2 py-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-sky-700 file:px-3 file:py-2 file:font-semibold file:text-white"
           />
         </div>
         <div>
@@ -295,27 +296,27 @@ function TeamMemberForm({
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
           {!founder ? (
-            <label className="flex min-h-11 items-center gap-3 text-sm text-slate-200">
+            <label className="flex min-h-11 items-center gap-3 text-sm text-slate-800">
               <input
                 type="checkbox"
                 name="is_featured"
                 defaultChecked={member?.is_featured ?? false}
-                className="h-4 w-4 accent-cyan-400"
+                className="h-4 w-4 accent-sky-700"
               />
               Destacar colaborador
             </label>
           ) : null}
-          <label className="flex min-h-11 items-center gap-3 text-sm text-slate-200">
+          <label className="flex min-h-11 items-center gap-3 text-sm text-slate-800">
             <input
               type="checkbox"
               name="is_active"
               defaultChecked={member?.is_active ?? false}
-              className="h-4 w-4 accent-cyan-400"
+              className="h-4 w-4 accent-sky-700"
             />
             Publicar perfil
           </label>
           {member?.avatar_path ? (
-            <label className="flex min-h-11 items-center gap-3 text-sm text-rose-200">
+            <label className="flex min-h-11 items-center gap-3 text-sm text-red-700">
               <input
                 type="checkbox"
                 name="remove_avatar"
@@ -328,7 +329,7 @@ function TeamMemberForm({
       </div>
       <aside className="min-w-0 space-y-3" aria-label="Vista previa del perfil">
         <p className={labelClass}>Vista previa de tarjeta</p>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-slate-950">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
           {imageUrl ? (
             <Image
               src={imageUrl}
@@ -344,26 +345,26 @@ function TeamMemberForm({
             </div>
           )}
         </div>
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <p className="text-xs font-semibold text-sky-700">
             {draftPreview.isActive ? "Publicado" : "Borrador"}
           </p>
-          <h3 className="mt-2 break-words text-lg font-semibold text-white">
+          <h3 className="mt-2 break-words text-lg font-semibold text-slate-900">
             {draftPreview.fullName || "Nombre del colaborador"}
           </h3>
-          <p className="mt-1 break-words text-sm text-cyan-200">
+          <p className="mt-1 break-words text-sm text-sky-700">
             {draftPreview.position || "Cargo"}
           </p>
           {!founder ? (
-            <p className="mt-2 break-words text-sm text-slate-300">
+            <p className="mt-2 break-words text-sm text-slate-600">
               {draftPreview.specialty || "Especialidad"}
             </p>
           ) : null}
-          <p className="mt-3 whitespace-pre-line break-words text-sm leading-6 text-slate-400">
+          <p className="mt-3 whitespace-pre-line break-words text-sm leading-6 text-slate-500">
             {draftPreview.bio || "La presentación aparecerá aquí."}
           </p>
           {draftPreview.isFeatured ? (
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-cyan-300">
+            <p className="mt-3 text-xs font-semibold text-sky-700">
               Colaborador destacado
             </p>
           ) : null}
@@ -377,7 +378,7 @@ function TeamMemberForm({
                   href={linkedinPreview}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-cyan-300 underline underline-offset-2"
+                  className="text-sky-700 underline underline-offset-2"
                 >
                   LinkedIn
                 </a>
@@ -387,7 +388,7 @@ function TeamMemberForm({
                   href={websitePreview}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-cyan-300 underline underline-offset-2"
+                  className="text-sky-700 underline underline-offset-2"
                 >
                   Sitio web
                 </a>
@@ -400,13 +401,13 @@ function TeamMemberForm({
           {founder ? " una presentación completa." : " especialidad."}
         </p>
       </aside>
-      <div className="space-y-3 border-t border-white/10 pt-4 xl:col-span-2">
-        <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-300">Acciones</h3>
+      <div className="space-y-3 border-t border-slate-200 pt-4 xl:col-span-2">
+        <h3 className="text-sm font-semibold text-slate-600">Acciones</h3>
         <ResultMessage state={state} />
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-cyan-400 px-5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-700 px-5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Guardando…" : founder ? "Guardar perfil del fundador" : "Guardar colaborador"}
         </button>
@@ -454,7 +455,7 @@ function DeleteMemberButton({ member }: { member: TeamMember }) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-rose-400/30 px-3 text-sm font-medium text-rose-200 hover:bg-rose-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:opacity-50"
+          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-red-200 px-3 text-sm font-medium text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50"
         >
           {pending ? "Eliminando…" : "Eliminar colaborador"}
         </button>
@@ -482,9 +483,9 @@ export default function TeamManager({ members }: { members: TeamMember[] }) {
 
   return (
     <div className="space-y-9">
-      <section className="surface-card border-cyan-300/20 p-5 sm:p-6">
-        <h2 className="text-xl font-semibold text-white">Perfil del fundador</h2>
-        <p className="mb-5 mt-1 text-sm leading-6 text-slate-400">
+      <section className="surface-card border-sky-200 p-5 sm:p-6">
+        <h2 className="text-xl font-semibold text-slate-900">Perfil del fundador</h2>
+        <p className="mb-5 mt-1 text-sm leading-6 text-slate-500">
           El nombre y cargo identifican la marca y no se pueden cambiar aquí.
           Actualiza la presentación y carga una fotografía real antes de
           publicarlo.
@@ -497,16 +498,15 @@ export default function TeamManager({ members }: { members: TeamMember[] }) {
             onSaved={onSaved}
           />
         ) : (
-          <p className="text-sm text-amber-100" role="alert">
+          <p className="text-sm text-amber-800" role="alert">
             No existe el registro inicial del fundador. Comprueba que la
             migración de equipo esté aplicada.
           </p>
         )}
       </section>
 
-      <section className="surface-card p-5 sm:p-6">
-        <h2 className="text-xl font-semibold text-white">Añadir colaborador</h2>
-        <p className="mb-5 mt-1 text-sm leading-6 text-slate-400">
+      <CreatePanel label="Añadir colaborador">
+        <p className="mb-5 text-sm leading-6 text-slate-600">
           Guarda un borrador mientras recopilas los datos reales. El perfil solo
           se publicará cuando esté completo y tenga una fotografía.
         </p>
@@ -514,21 +514,21 @@ export default function TeamManager({ members }: { members: TeamMember[] }) {
           key={`new-collaborator-${createVersion}`}
           onSaved={onSaved}
         />
-      </section>
+      </CreatePanel>
 
       <section aria-labelledby="team-existing">
         <header className="mb-5">
-          <h2 id="team-existing" className="text-xl font-semibold text-white">
+          <h2 id="team-existing" className="text-xl font-semibold text-slate-900">
             Colaboradores registrados
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             {collaborators.length} colaborador(es). El orden y el estado se
             guardan en cada perfil.
           </p>
         </header>
         {collaborators.length === 0 ? (
           <p
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-slate-400"
+            className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-slate-500"
             role="status"
           >
             No hay colaboradores registrados. Añade perfiles cuando tengas sus
@@ -543,7 +543,7 @@ export default function TeamManager({ members }: { members: TeamMember[] }) {
               >
                 <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
                   <div className="flex min-w-0 items-start gap-4">
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-slate-950">
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
                       {member.avatar_url ? (
                         <Image
                           src={member.avatar_url}
@@ -561,25 +561,25 @@ export default function TeamManager({ members }: { members: TeamMember[] }) {
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="break-words font-semibold text-white">
+                        <h3 className="break-words font-semibold text-slate-900">
                           {member.full_name || "Borrador sin nombre"}
                         </h3>
                         <span
                           className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                             member.is_active
-                              ? "bg-emerald-400/10 text-emerald-200"
-                              : "bg-slate-400/10 text-slate-300"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-slate-100 text-slate-600"
                           }`}
                         >
                           {member.is_active ? "Publicado" : "Borrador"}
                         </span>
                         {member.is_featured ? (
-                          <span className="rounded-full bg-cyan-400/10 px-2.5 py-1 text-xs font-medium text-cyan-100">
+                          <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-700">
                             Destacado
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-1 break-words text-sm text-slate-400">
+                      <p className="mt-1 break-words text-sm text-slate-500">
                         {member.position || "Cargo pendiente"} · Orden{" "}
                         {member.display_order}
                       </p>
@@ -588,7 +588,7 @@ export default function TeamManager({ members }: { members: TeamMember[] }) {
                   <DeleteMemberButton member={member} />
                 </header>
                 <details>
-                  <summary className="cursor-pointer border-t border-white/10 pt-4 text-sm font-medium text-cyan-300 outline-none hover:text-cyan-200 focus-visible:ring-2 focus-visible:ring-cyan-300">
+                  <summary className="cursor-pointer border-t border-slate-200 pt-4 text-sm font-medium text-sky-700 outline-none hover:text-sky-700 focus-visible:ring-2 focus-visible:ring-sky-600">
                     Editar perfil y vista previa
                   </summary>
                   <div className="mt-5">

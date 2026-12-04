@@ -1,12 +1,10 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/identity";
 import { protectContactSubmission } from "@/lib/contact/server";
-import { getSupabaseConfig } from "@/lib/supabase/config";
-import type { Database } from "@/types/database";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 export type DigitalOrderActionState = {
   error?: string;
@@ -53,14 +51,10 @@ export async function createDigitalOrderAction(
     return { error: errors[protection] };
   }
 
-  const config = getSupabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!config || !serviceRoleKey) {
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
     return { error: "El pedido en línea no está configurado todavía. Contáctanos por WhatsApp." };
   }
-  const supabase = createClient<Database>(config.url, serviceRoleKey, {
-    auth: { autoRefreshToken: false, detectSessionInUrl: false, persistSession: false },
-  });
   try {
     const { data, error } = await supabase.rpc("create_digital_order", {
       p_service_id: input.data.serviceId,

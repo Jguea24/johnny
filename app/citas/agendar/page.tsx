@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import AppointmentBookingForm from "@/components/appointments/AppointmentBookingForm";
+import BookingForm from "@/components/appointments/BookingForm";
+import { WhatsAppLink } from "@/components/contact/WhatsAppButton";
 import { getAuthenticatedUserId } from "@/lib/auth/identity";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,55 +10,45 @@ export const instant = false;
 export default async function AgendarCitaPage() {
   const userId = await getAuthenticatedUserId("/citas/agendar");
   const supabase = await createClient();
-  const [servicesResult, slotsResult, profileResult] = await Promise.all([
-    supabase
-      .from("services")
-      .select("id,title")
-      .eq("status", "ACTIVE")
-      .order("sort_order", { ascending: true }),
+  const [services, slots, profile] = await Promise.all([
+    supabase.from("services").select("id,title").eq("status", "ACTIVE").order("sort_order"),
     supabase
       .from("appointment_slots")
       .select("id,service_id,starts_at,ends_at,time_zone")
       .eq("active", true)
       .gt("starts_at", new Date().toISOString())
-      .order("starts_at", { ascending: true })
+      .order("starts_at")
       .limit(1000),
-    supabase
-      .from("profiles")
-      .select("full_name,email,phone")
-      .eq("id", userId)
-      .maybeSingle(),
+    supabase.from("profiles").select("full_name,email,phone").eq("id", userId).maybeSingle(),
   ]);
-
-  if (servicesResult.error || slotsResult.error || profileResult.error) {
-    const errorCode = servicesResult.error?.code ?? slotsResult.error?.code ?? profileResult.error?.code;
-    console.error(`Unable to load appointment form. Supabase code: ${errorCode ?? "UNKNOWN"}.`);
-    return (
-      <section className="rounded-2xl border border-rose-400/30 bg-rose-400/10 p-5 text-rose-100" role="alert">
-        No fue posible cargar servicios, horarios o tus datos de contacto. Inténtalo más tarde.
-      </section>
-    );
-  }
+  const error = services.error ?? slots.error ?? profile.error;
+  if (error) console.error(`Unable to load appointment form. Supabase code: ${error.code}.`);
+  const bookable = (services.data ?? []).filter((service) =>
+    slots.data?.some((slot) => slot.service_id === service.id),
+  );
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="section-eyebrow">Reserva</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Agendar una cita</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
-          Los horarios corresponden a la zona horaria indicada. Solo se ofrecen
-          opciones publicadas por administración.
-        </p>
-      </header>
-      <AppointmentBookingForm
-        services={servicesResult.data ?? []}
-        slots={slotsResult.data ?? []}
-        customer={{
-          name: profileResult.data?.full_name ?? "",
-          email: profileResult.data?.email ?? "",
-          phone: profileResult.data?.phone ?? "",
-        }}
-      />
-    </div>
+    <>
+      <h1 className="mb-6 text-2xl font-semibold text-slate-900">Agendar una cita</h1>
+      {error ? (
+        <p className="notice notice-error" role="alert">No se pudieron cargar los horarios. Inténtalo de nuevo en unos minutos.</p>
+      ) : bookable.length ? (
+        <BookingForm
+          services={bookable}
+          slots={slots.data ?? []}
+          customer={{
+            name: profile.data?.full_name ?? "",
+            email: profile.data?.email ?? "",
+            phone: profile.data?.phone ?? "",
+          }}
+        />
+      ) : (
+        <section className="surface-card p-6">
+          <p className="font-medium text-slate-900">No hay horarios libres en este momento</p>
+          <p className="mb-5 mt-1 text-sm text-slate-600">Escríbenos y coordinamos una hora contigo.</p>
+          <WhatsAppLink className="button-primary" message="Hola Johnny, quiero agendar una cita." />
+        </section>
+      )}
+    </>
   );
 }

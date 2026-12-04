@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
-import AdminDataManager, {
-  type AdminRecord,
-} from "@/components/admin/AdminDataManager";
+import AdminDataManager from "@/components/admin/AdminDataManager";
+import AdminPage, { AdminPageSkeleton } from "@/components/admin/AdminPage";
+import DigitalServicesManager from "@/components/admin/DigitalServicesManager";
+import type { AdminRecord } from "@/components/admin/record-fields";
 import { requireAdmin } from "@/lib/auth/identity";
-import { isMissingServiceKindColumn } from "@/lib/service-kind";
 import { publicSiteSettingKeys } from "@/lib/site-settings";
-import type { Database } from "@/types/database";
 
 const sectionMeta = {
   usuarios: {
@@ -50,43 +49,6 @@ const sectionMeta = {
 
 type Section = keyof typeof sectionMeta;
 type PageProps = { params: Promise<{ section: string }> };
-type ServiceAdminRow = Pick<
-  Database["public"]["Tables"]["services"]["Row"],
-  | "id"
-  | "title"
-  | "slug"
-  | "short_description"
-  | "description"
-  | "category_id"
-  | "icon"
-  | "image_url"
-  | "price"
-  | "status"
-  | "sort_order"
-> & Partial<Pick<
-  Database["public"]["Tables"]["services"]["Row"],
-  | "service_kind"
-  | "offer_source"
-  | "brand"
-  | "family_name"
-  | "plan_name"
-  | "duration_value"
-  | "duration_unit"
-  | "previous_price"
-  | "tax_base0"
-  | "tax_baseimp"
-  | "tax_iva"
-  | "included_features"
-  | "distribution_method"
-  | "distribution_authorized"
-  | "renewal_policy"
-  | "license_type"
-  | "availability_status"
-  | "stock_mode"
-  | "stock_quantity"
-  | "conditions"
->>;
-
 function text(value: string | number | boolean | null | undefined): string {
   if (value === null || value === undefined) return "";
   return String(value);
@@ -130,45 +92,17 @@ async function loadSection(section: Section): Promise<{
     );
   } else if (section === "servicios" || section === "servicios-digitales") {
     const serviceKind = section === "servicios-digitales" ? "DIGITAL" : "TECHNOLOGICAL";
-    const servicesQuery = serviceKind === "DIGITAL"
-      ? supabase
-          .from("services")
-          .select("id,title,slug,short_description,description,category_id,icon,image_url,price,status,sort_order,service_kind,brand,family_name,plan_name,offer_source,duration_value,duration_unit,previous_price,tax_base0,tax_baseimp,tax_iva,included_features,distribution_method,distribution_authorized,renewal_policy,license_type,availability_status,stock_mode,stock_quantity,conditions")
-          .eq("service_kind", serviceKind)
-          .order("sort_order", { ascending: true })
-          .limit(200)
-      : supabase
-          .from("services")
-          .select("id,title,slug,short_description,description,category_id,icon,image_url,price,status,sort_order,service_kind")
-          .eq("service_kind", serviceKind)
-          .order("sort_order", { ascending: true })
-          .limit(200);
     const [servicesResult, categoriesResult] = await Promise.all([
-      servicesQuery,
+      supabase
+        .from("services")
+        .select("*")
+        .eq("service_kind", serviceKind)
+        .order("sort_order", { ascending: true })
+        .limit(200),
       supabase.from("categories").select("id,name,type").eq("type", "SERVICE"),
     ]);
-    let serviceRows: ServiceAdminRow[] = servicesResult.data ?? [];
-    if (servicesResult.error) {
-      const digitalFieldsError = `${servicesResult.error.message ?? ""} ${servicesResult.error.details ?? ""}`.toLowerCase();
-      if (serviceKind === "DIGITAL" && ["brand", "family_name", "plan_name", "offer_source", "duration_unit", "distribution_authorized"].some((column) => digitalFieldsError.includes(column))) {
-        throw new Error("ADMIN_SCHEMA:digital_catalog_missing");
-      }
-      if (!isMissingServiceKindColumn(servicesResult.error)) {
-        throw new Error(`ADMIN_QUERY:services:${servicesResult.error.code}`);
-      }
-      if (serviceKind === "DIGITAL") {
-        throw new Error("ADMIN_SCHEMA:service_kind_missing");
-      }
-      const legacyServicesResult = await supabase
-        .from("services")
-        .select("id,title,slug,short_description,description,category_id,icon,image_url,price,status,sort_order")
-        .order("sort_order", { ascending: true })
-        .limit(200);
-      if (legacyServicesResult.error) {
-        throw new Error(`ADMIN_QUERY:services:${legacyServicesResult.error.code}`);
-      }
-      serviceRows = legacyServicesResult.data ?? [];
-    }
+    if (servicesResult.error) throw new Error(`ADMIN_QUERY:services:${servicesResult.error.code}`);
+    const serviceRows = servicesResult.data;
     if (categoriesResult.error) throw new Error(`ADMIN_QUERY:service_categories:${categoriesResult.error.code}`);
     categories = (categoriesResult.data ?? []).map((item) => ({
       value: item.id,
@@ -197,7 +131,7 @@ async function loadSection(section: Section): Promise<{
       createRecord(
         row.id,
         row.title,
-        `${row.status} · ${row.slug} · ${row.short_description}`,
+        row.short_description,
         {
           title: row.title,
           slug: row.slug,
@@ -207,26 +141,26 @@ async function loadSection(section: Section): Promise<{
           category_name: row.category_id ? categoryNames.get(row.category_id) ?? "" : "",
           icon: row.icon,
           image_url: row.image_url,
-          price: row.price === null ? "" : text(row.price),
-          brand: row.brand ?? "",
-          family_name: row.family_name ?? "",
-          plan_name: row.plan_name ?? "",
-          offer_source: row.offer_source ?? "THIRD_PARTY_AUTHORIZED",
-          duration_value: row.duration_value === null || row.duration_value === undefined ? "" : text(row.duration_value),
-          duration_unit: row.duration_unit ?? "PERMANENT",
-          previous_price: row.previous_price === null || row.previous_price === undefined ? "" : text(row.previous_price),
+          price: text(row.price),
+          brand: row.brand,
+          family_name: row.family_name,
+          plan_name: row.plan_name,
+          offer_source: row.offer_source,
+          duration_value: text(row.duration_value),
+          duration_unit: row.duration_unit,
+          previous_price: text(row.previous_price),
           tax_base0: text(row.tax_base0),
           tax_baseimp: text(row.tax_baseimp),
           tax_iva: text(row.tax_iva),
-          included_features: (row.included_features ?? []).join("\n"),
-          distribution_method: row.distribution_method ?? "WHATSAPP_MANUAL",
-          distribution_authorized: row.distribution_authorized ?? false,
-          renewal_policy: row.renewal_policy ?? "CONFIRM_MANUALLY",
-          license_type: row.license_type ?? "OTHER",
-          availability_status: row.availability_status ?? "UNAVAILABLE",
-          stock_mode: row.stock_mode ?? "UNLIMITED",
-          stock_quantity: row.stock_quantity === null || row.stock_quantity === undefined ? "" : text(row.stock_quantity),
-          conditions: row.conditions ?? "",
+          included_features: row.included_features.join("\n"),
+          distribution_method: row.distribution_method,
+          distribution_authorized: row.distribution_authorized,
+          renewal_policy: row.renewal_policy,
+          license_type: row.license_type,
+          availability_status: row.availability_status,
+          stock_mode: row.stock_mode,
+          stock_quantity: text(row.stock_quantity),
+          conditions: row.conditions,
           authorization_reference: notesByService.get(row.id)?.authorization_reference ?? "",
           activation_instructions: notesByService.get(row.id)?.activation_instructions ?? "",
           status: row.status,
@@ -256,7 +190,7 @@ async function loadSection(section: Section): Promise<{
       createRecord(
         row.id,
         row.title,
-        `${row.status}${row.featured ? " · Destacado" : ""} · ${row.slug} · ${row.short_description}`,
+        `${row.featured ? "Destacado · " : ""}${row.short_description}`,
         {
           title: row.title,
           slug: row.slug,
@@ -281,7 +215,7 @@ async function loadSection(section: Section): Promise<{
       .limit(200);
     if (error) throw new Error(`ADMIN_QUERY:categories:${error.code}`);
     records = (data ?? []).map((row) =>
-      createRecord(row.id, row.name, `${row.type} · ${row.slug}`, {
+      createRecord(row.id, row.name, row.type === "SERVICE" ? "Servicios" : "Proyectos", {
         name: row.name,
         slug: row.slug,
         description: row.description,
@@ -328,7 +262,7 @@ async function loadSection(section: Section): Promise<{
     records = (data ?? []).map((row) =>
       createRecord(
         row.id,
-        `${row.name} · ${row.status}`,
+        row.name,
         `${[row.position, row.company].filter(Boolean).join(" · ")} · ${row.rating}/5\n${row.comment}`,
         {
           name: row.name,
@@ -364,65 +298,26 @@ async function loadSection(section: Section): Promise<{
 
 async function AdminSectionContent({ params }: PageProps) {
   const { section: sectionParam } = await params;
-  if (!Object.prototype.hasOwnProperty.call(sectionMeta, sectionParam)) {
-    notFound();
-  }
+  if (!Object.hasOwn(sectionMeta, sectionParam)) notFound();
   const section = sectionParam as Section;
+
   let loaded: Awaited<ReturnType<typeof loadSection>>;
   try {
     loaded = await loadSection(section);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "UnknownError";
-    const categoryQueryError = errorMessage.match(/^ADMIN_QUERY:project_categories:([A-Z0-9]+)$/);
-    const digitalSchemaPending = errorMessage === "ADMIN_SCHEMA:service_kind_missing";
-    const digitalCatalogSchemaPending = errorMessage === "ADMIN_SCHEMA:digital_catalog_missing";
-    console.error(
-      categoryQueryError
-        ? `Unable to load project categories. Supabase code: ${categoryQueryError[1]}`
-        : `Unable to load admin section ${section}. Error type: ${error instanceof Error ? error.name : "UnknownError"}`,
-    );
-    return (
-      <main>
-        <header className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-400">
-            Administración
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{sectionMeta[section].title}</h1>
-        </header>
-        <p
-          className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-5 text-sm leading-6 text-rose-200"
-          role="alert"
-        >
-          {digitalSchemaPending
-            ? "La sección digital estará disponible cuando se aplique la migración de servicios digitales en Supabase."
-            : digitalCatalogSchemaPending
-              ? "Aplica la migración local del catálogo de suscripciones digitales en Supabase para configurar planes, entrega autorizada y pedidos."
-            : "No fue posible cargar esta sección. Comprueba la política RLS administrativa de su tabla y vuelve a intentarlo."}
-        </p>
-      </main>
-    );
+    unstable_rethrow(error);
+    console.error(`Unable to load admin section ${section}. ${error instanceof Error ? error.message : "Unknown error"}`);
+    return <AdminPage {...sectionMeta[section]} error="No se pudo cargar esta sección. Inténtalo de nuevo en unos minutos." />;
   }
-  const { records, categories } = loaded;
 
   return (
-    <main>
-      <header className="mb-8">
-        <p className="section-eyebrow">
-          Administración
-        </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-          {sectionMeta[section].title}
-        </h1>
-        <p className="mt-3 text-slate-400">
-          {sectionMeta[section].description}
-        </p>
-      </header>
-      <AdminDataManager
-        section={section}
-        records={records}
-        categories={categories}
-      />
-    </main>
+    <AdminPage {...sectionMeta[section]}>
+      {section === "servicios-digitales" ? (
+        <DigitalServicesManager {...loaded} />
+      ) : (
+        <AdminDataManager section={section} {...loaded} />
+      )}
+    </AdminPage>
   );
 }
 
@@ -438,17 +333,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default function AdminSectionPage({ params }: PageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="space-y-5 py-4" aria-busy="true" aria-label="Cargando registros administrativos">
-          <div className="h-24 max-w-xl animate-pulse rounded-2xl bg-white/[0.04] motion-reduce:animate-none" />
-          <div className="h-16 animate-pulse rounded-xl bg-white/[0.03] motion-reduce:animate-none" />
-          {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="surface-card h-40 animate-pulse bg-white/[0.025] motion-reduce:animate-none" />
-          ))}
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminPageSkeleton />}>
       <AdminSectionContent params={params} />
     </Suspense>
   );

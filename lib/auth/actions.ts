@@ -16,6 +16,8 @@ import {
 } from "@/lib/contact/server";
 import { submitContactToGoogleAppsScript } from "@/lib/contact/google-apps-script";
 import { getConfiguredSiteUrl } from "@/lib/site-url";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
+import type { Database } from "@/types/database";
 
 export type AuthActionState = {
   error?: string;
@@ -427,6 +429,17 @@ export async function updateProfileAction(
   return { success: "Tu perfil se actualizó correctamente." };
 }
 
+/** Makes the message available in the administration panel. */
+async function saveContactMessage(
+  message: Database["public"]["Tables"]["contact_messages"]["Insert"],
+): Promise<boolean> {
+  const supabase = createServiceRoleClient();
+  if (!supabase) return false;
+  const { error } = await supabase.from("contact_messages").insert(message);
+  if (error) console.error(`Unable to save contact message. Supabase code: ${error.code}`);
+  return !error;
+}
+
 export async function sendContactMessageAction(
   _previous: AuthActionState,
   formData: FormData,
@@ -481,14 +494,18 @@ export async function sendContactMessageAction(
     };
   }
 
-  const forwarded = await submitContactToGoogleAppsScript({
+  const message = {
     name: parsed.data.name,
     email: parsed.data.email.toLowerCase(),
     phone: parsed.data.phone,
     subject: parsed.data.subject,
     message: parsed.data.message,
-  });
-  if (!forwarded) {
+  };
+  const [forwarded, saved] = await Promise.all([
+    submitContactToGoogleAppsScript(message),
+    saveContactMessage(message),
+  ]);
+  if (!forwarded && !saved) {
     return {
       error: "No se pudo enviar el mensaje. Inténtalo nuevamente más tarde.",
     };

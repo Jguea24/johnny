@@ -7,7 +7,8 @@ import {
   adminMutationAction,
   type AdminActionState,
 } from "@/lib/admin/actions";
-import type { AdminRecord } from "@/components/admin/AdminDataManager";
+import CreatePanel from "@/components/admin/CreatePanel";
+import type { AdminRecord } from "@/components/admin/record-fields";
 
 type CategoryOption = { value: string; label: string };
 type DigitalFields = Record<string, string | boolean | null>;
@@ -146,8 +147,8 @@ function ActionMessage({ state }: { state: AdminActionState }) {
     <p
       className={`rounded-xl border px-4 py-3 text-sm ${
         state.error
-          ? "border-rose-300/25 bg-rose-300/[0.06] text-rose-100"
-          : "border-emerald-300/25 bg-emerald-300/[0.06] text-emerald-100"
+          ? "border-red-200 bg-red-50 text-red-700"
+          : "border-emerald-200 bg-emerald-50 text-emerald-700"
       }`}
       role={state.error ? "alert" : "status"}
       aria-live="polite"
@@ -172,7 +173,7 @@ function ProductImage({
   if (!src || failed) {
     return (
       <div
-        className={`${className} flex items-center justify-center bg-gradient-to-br from-cyan-950 via-slate-900 to-indigo-950 text-4xl text-cyan-200`}
+        className={`${className} flex items-center justify-center bg-slate-100 text-4xl text-sky-700`}
         aria-label="Sin portada disponible"
       >
         ◇
@@ -301,13 +302,13 @@ function DigitalProductForm({
         </>
       ) : null}
 
-      <section className="grid gap-4 rounded-2xl border border-white/10 bg-black/10 p-4 sm:p-5 md:grid-cols-2">
-        <h3 className="md:col-span-2 text-sm font-semibold uppercase tracking-[0.14em] text-cyan-200">
+      <section className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 md:grid-cols-2">
+        <h3 className="md:col-span-2 text-sm font-semibold text-sky-700">
           Información principal
         </h3>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-title`}>
-            Nombre comercial <span className="text-cyan-300">*</span>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-title`}>
+            Nombre comercial <span className="text-sky-700">*</span>
           </label>
           <input
             id={`${operation}-${record?.id ?? "new"}-title`}
@@ -329,11 +330,11 @@ function DigitalProductForm({
             aria-invalid={Boolean(fieldError("title"))}
             aria-describedby={fieldError("title") ? `${operation}-${record?.id ?? "new"}-title-error` : undefined}
           />
-          {fieldError("title") ? <p id={`${operation}-${record?.id ?? "new"}-title-error`} className="mt-1 text-xs text-rose-200">{fieldError("title")}</p> : null}
+          {fieldError("title") ? <p id={`${operation}-${record?.id ?? "new"}-title-error`} className="mt-1 text-xs text-red-700">{fieldError("title")}</p> : null}
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-category`}>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-category`}>
             Categoría
           </label>
           <select
@@ -349,12 +350,12 @@ function DigitalProductForm({
               <option key={category.value} value={category.value}>{category.label}</option>
             ))}
           </select>
-          {fieldError("category_id") ? <p className="mt-1 text-xs text-rose-200">{fieldError("category_id")}</p> : null}
+          {fieldError("category_id") ? <p className="mt-1 text-xs text-red-700">{fieldError("category_id")}</p> : null}
         </div>
 
         <div className="md:col-span-2">
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-short-description`}>
-            Descripción corta <span className="text-cyan-300">*</span>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-short-description`}>
+            Descripción corta <span className="text-sky-700">*</span>
           </label>
           <textarea
             id={`${operation}-${record?.id ?? "new"}-short-description`}
@@ -368,11 +369,11 @@ function DigitalProductForm({
             className="field-control resize-y py-2"
             aria-invalid={Boolean(fieldError("short_description"))}
           />
-          {fieldError("short_description") ? <p className="mt-1 text-xs text-rose-200">{fieldError("short_description")}</p> : null}
+          {fieldError("short_description") ? <p className="mt-1 text-xs text-red-700">{fieldError("short_description")}</p> : null}
         </div>
 
         <div className="md:col-span-2">
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-image-url`}>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-image-url`}>
             Imagen o portada <span className="font-normal text-slate-500">· opcional</span>
           </label>
           <input
@@ -387,12 +388,12 @@ function DigitalProductForm({
             aria-invalid={Boolean(fieldError("image_url"))}
           />
           <p className="mt-1 text-xs text-slate-500">Si la dejas vacía, se mostrará una portada gráfica de reemplazo.</p>
-          {fieldError("image_url") ? <p className="mt-1 text-xs text-rose-200">{fieldError("image_url")}</p> : null}
+          {fieldError("image_url") ? <p className="mt-1 text-xs text-red-700">{fieldError("image_url")}</p> : null}
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-product-type`}>
-            Tipo de producto <span className="text-cyan-300">*</span>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-product-type`}>
+            Tipo de producto <span className="text-sky-700">*</span>
           </label>
           <select
             id={`${operation}-${record?.id ?? "new"}-product-type`}
@@ -419,12 +420,12 @@ function DigitalProductForm({
           >
             {productTypes.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
           </select>
-          {fieldError("license_type") ? <p className="mt-1 text-xs text-rose-200">{fieldError("license_type")}</p> : null}
+          {fieldError("license_type") ? <p className="mt-1 text-xs text-red-700">{fieldError("license_type")}</p> : null}
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-price`}>
-            Precio total (USD){isPublished ? <span className="text-cyan-300"> *</span> : null}
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-price`}>
+            Precio total (USD){isPublished ? <span className="text-sky-700"> *</span> : null}
           </label>
           <input
             id={`${operation}-${record?.id ?? "new"}-price`}
@@ -444,13 +445,13 @@ function DigitalProductForm({
           <p id={`${operation}-${record?.id ?? "new"}-price-help`} className="mt-1 text-xs leading-5 text-slate-500">
             Es el total que se muestra y se registra en el pedido, con los impuestos aplicables incluidos. No se suma IVA automáticamente.
           </p>
-          {fieldError("price") ? <p className="mt-1 text-xs text-rose-200">{fieldError("price")}</p> : null}
+          {fieldError("price") ? <p className="mt-1 text-xs text-red-700">{fieldError("price")}</p> : null}
         </div>
 
         {isSubscription ? (
           <>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-duration-value`}>
+              <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-duration-value`}>
                 Duración
               </label>
               <input
@@ -466,10 +467,10 @@ function DigitalProductForm({
                 className="field-control"
                 aria-invalid={Boolean(fieldError("duration_value"))}
               />
-              {fieldError("duration_value") ? <p className="mt-1 text-xs text-rose-200">{fieldError("duration_value")}</p> : null}
+              {fieldError("duration_value") ? <p className="mt-1 text-xs text-red-700">{fieldError("duration_value")}</p> : null}
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-duration-unit`}>
+              <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-duration-unit`}>
                 Unidad de duración
               </label>
               <select
@@ -490,10 +491,10 @@ function DigitalProductForm({
               >
                 {durationOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
-              {fieldError("duration_unit") ? <p className="mt-1 text-xs text-rose-200">{fieldError("duration_unit")}</p> : null}
+              {fieldError("duration_unit") ? <p className="mt-1 text-xs text-red-700">{fieldError("duration_unit")}</p> : null}
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-renewal`}>
+              <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-renewal`}>
                 Renovación
               </label>
               <select
@@ -506,13 +507,13 @@ function DigitalProductForm({
               >
                 {renewalOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
-              {fieldError("renewal_policy") ? <p className="mt-1 text-xs text-rose-200">{fieldError("renewal_policy")}</p> : null}
+              {fieldError("renewal_policy") ? <p className="mt-1 text-xs text-red-700">{fieldError("renewal_policy")}</p> : null}
             </div>
           </>
         ) : null}
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-availability`}>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-availability`}>
             Disponibilidad
           </label>
           <select
@@ -525,11 +526,11 @@ function DigitalProductForm({
           >
             {availabilityOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-          {fieldError("availability_status") ? <p className="mt-1 text-xs text-rose-200">{fieldError("availability_status")}</p> : null}
+          {fieldError("availability_status") ? <p className="mt-1 text-xs text-red-700">{fieldError("availability_status")}</p> : null}
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-stock-mode`}>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-stock-mode`}>
             Control de existencias
           </label>
           <select
@@ -552,12 +553,12 @@ function DigitalProductForm({
             <option value="LIMITED">Tengo unidades limitadas</option>
           </select>
           <p className="mt-1 text-xs text-slate-500">Activa el control si necesitas indicar cuántas unidades tienes disponibles.</p>
-          {fieldError("stock_mode") ? <p className="mt-1 text-xs text-rose-200">{fieldError("stock_mode")}</p> : null}
+          {fieldError("stock_mode") ? <p className="mt-1 text-xs text-red-700">{fieldError("stock_mode")}</p> : null}
         </div>
 
         {get("stock_mode") === "LIMITED" ? (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-stock-quantity`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-stock-quantity`}>
               Unidades disponibles
             </label>
             <input
@@ -574,14 +575,14 @@ function DigitalProductForm({
               aria-invalid={Boolean(fieldError("stock_quantity"))}
             />
             <p className="mt-1 text-xs text-slate-500">Escribe 0 si temporalmente no tienes unidades.</p>
-            {fieldError("stock_quantity") ? <p className="mt-1 text-xs text-rose-200">{fieldError("stock_quantity")}</p> : null}
+            {fieldError("stock_quantity") ? <p className="mt-1 text-xs text-red-700">{fieldError("stock_quantity")}</p> : null}
           </div>
         ) : (
           <input type="hidden" name="stock_quantity" value="" />
         )}
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-status`}>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-status`}>
             Estado de publicación
           </label>
           <select
@@ -598,11 +599,11 @@ function DigitalProductForm({
           >
             {statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-          {fieldError("status") ? <p className="mt-1 text-xs text-rose-200">{fieldError("status")}</p> : null}
+          {fieldError("status") ? <p className="mt-1 text-xs text-red-700">{fieldError("status")}</p> : null}
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-offer-source`}>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-offer-source`}>
             Origen del producto
           </label>
           <select
@@ -615,14 +616,14 @@ function DigitalProductForm({
           >
             {offerSourceOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-          {fieldError("offer_source") ? <p className="mt-1 text-xs text-rose-200">{fieldError("offer_source")}</p> : null}
+          {fieldError("offer_source") ? <p className="mt-1 text-xs text-red-700">{fieldError("offer_source")}</p> : null}
         </div>
 
         {isSubscription || isThirdParty ? (
           <>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-brand`}>
-                Marca o proveedor{isPublished && isThirdParty ? <span className="text-cyan-300"> *</span> : null}
+              <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-brand`}>
+                Marca o proveedor{isPublished && isThirdParty ? <span className="text-sky-700"> *</span> : null}
               </label>
               <input
                 id={`${operation}-${record?.id ?? "new"}-brand`}
@@ -634,11 +635,11 @@ function DigitalProductForm({
                 className="field-control"
                 aria-invalid={Boolean(fieldError("brand"))}
               />
-              {fieldError("brand") ? <p className="mt-1 text-xs text-rose-200">{fieldError("brand")}</p> : null}
+              {fieldError("brand") ? <p className="mt-1 text-xs text-red-700">{fieldError("brand")}</p> : null}
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-plan`}>
-                Plan o edición{isPublished && isThirdParty ? <span className="text-cyan-300"> *</span> : null}
+              <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-plan`}>
+                Plan o edición{isPublished && isThirdParty ? <span className="text-sky-700"> *</span> : null}
               </label>
               <input
                 id={`${operation}-${record?.id ?? "new"}-plan`}
@@ -650,7 +651,7 @@ function DigitalProductForm({
                 className="field-control"
                 aria-invalid={Boolean(fieldError("plan_name"))}
               />
-              {fieldError("plan_name") ? <p className="mt-1 text-xs text-rose-200">{fieldError("plan_name")}</p> : null}
+              {fieldError("plan_name") ? <p className="mt-1 text-xs text-red-700">{fieldError("plan_name")}</p> : null}
             </div>
           </>
         ) : (
@@ -661,7 +662,7 @@ function DigitalProductForm({
         )}
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-distribution`}>
+          <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-distribution`}>
             Modalidad de entrega
           </label>
           <select
@@ -674,17 +675,17 @@ function DigitalProductForm({
           >
             {deliveryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-          {fieldError("distribution_method") ? <p className="mt-1 text-xs text-rose-200">{fieldError("distribution_method")}</p> : null}
+          {fieldError("distribution_method") ? <p className="mt-1 text-xs text-red-700">{fieldError("distribution_method")}</p> : null}
         </div>
 
         {isThirdParty ? (
-          <div className="md:col-span-2 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4">
-            <label className="flex min-h-11 items-start gap-3 text-sm leading-6 text-amber-50">
+          <div className="md:col-span-2 rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <label className="flex min-h-11 items-start gap-3 text-sm leading-6 text-amber-800">
               <input
                 type="checkbox"
                 checked={get("distribution_authorized") === true}
                 onChange={(event) => set("distribution_authorized", event.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0 accent-cyan-300"
+                className="mt-1 h-4 w-4 shrink-0 accent-sky-700"
                 required={isPublished}
                 aria-invalid={Boolean(fieldError("distribution_authorized"))}
                 aria-describedby={fieldError("distribution_authorized") ? `${operation}-${record?.id ?? "new"}-authorization-error` : undefined}
@@ -692,7 +693,7 @@ function DigitalProductForm({
               <span>Confirmo que cuento con autorización para ofrecer y entregar este producto conforme a las condiciones del proveedor.</span>
             </label>
             {fieldError("distribution_authorized") ? (
-              <p id={`${operation}-${record?.id ?? "new"}-authorization-error`} className="mt-1 text-xs text-rose-200">
+              <p id={`${operation}-${record?.id ?? "new"}-authorization-error`} className="mt-1 text-xs text-red-700">
                 {fieldError("distribution_authorized")}
               </p>
             ) : null}
@@ -710,9 +711,9 @@ function DigitalProductForm({
         />
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-black/10 p-4 sm:p-5" aria-label="Vista previa del producto">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Vista previa de la tarjeta</p>
-        <article className="mx-auto flex max-w-sm min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111318]">
+      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5" aria-label="Vista previa del producto">
+        <p className="mb-3 text-xs font-semibold text-slate-500">Vista previa de la tarjeta</p>
+        <article className="mx-auto flex max-w-sm min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
           <ProductImage
             key={textValue(get("image_url"))}
             src={textValue(get("image_url"))}
@@ -721,31 +722,31 @@ function DigitalProductForm({
             sizes="(max-width: 640px) 100vw, 24rem"
           />
           <div className="flex flex-1 flex-col p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cyan-300">{categoryName}</p>
-            <h4 className="mt-2 line-clamp-2 min-h-12 break-words text-lg font-bold text-white">{previewTitle}</h4>
-            {isSubscription ? <p className="mt-1 text-sm text-cyan-100">{textValue(get("brand"))}{textValue(get("plan_name")) ? ` · ${textValue(get("plan_name"))}` : ""} · {durationLabel}</p> : null}
-            <p className="mt-3 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-400">{textValue(get("short_description")) || "La descripción corta aparecerá aquí."}</p>
+            <p className="text-xs font-semibold text-sky-700">{categoryName}</p>
+            <h4 className="mt-2 line-clamp-2 min-h-12 break-words text-lg font-semibold text-slate-900">{previewTitle}</h4>
+            {isSubscription ? <p className="mt-1 text-sm text-sky-700">{textValue(get("brand"))}{textValue(get("plan_name")) ? ` · ${textValue(get("plan_name"))}` : ""} · {durationLabel}</p> : null}
+            <p className="mt-3 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-500">{textValue(get("short_description")) || "La descripción corta aparecerá aquí."}</p>
             <div className="mt-auto flex min-h-10 items-end gap-2 pt-4">
               {hasRealDiscount ? <span className="text-sm text-slate-500 line-through">{formatPrice(previousPrice)}</span> : null}
-              <p className="text-xl font-extrabold text-white">{formatPrice(price)}</p>
-              {hasRealDiscount ? <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-xs font-bold text-rose-200">-{Math.round(((Number(previousPrice) - Number(price)) / Number(previousPrice)) * 100)}%</span> : null}
+              <p className="text-xl font-semibold text-slate-900">{formatPrice(price)}</p>
+              {hasRealDiscount ? <span className="rounded bg-red-50 px-1.5 py-0.5 text-xs font-semibold text-red-700">-{Math.round(((Number(previousPrice) - Number(price)) / Number(previousPrice)) * 100)}%</span> : null}
             </div>
-            <p className="mt-2 text-xs text-slate-400">{availabilityLabel(textValue(get("availability_status")))}</p>
+            <p className="mt-2 text-xs text-slate-500">{availabilityLabel(textValue(get("availability_status")))}</p>
           </div>
         </article>
       </section>
 
       <details
         hidden
-        className="rounded-2xl border border-white/10 bg-white/[0.02]"
+        className="rounded-xl border border-slate-200 bg-slate-50"
       >
-        <summary className="cursor-pointer list-none px-4 py-4 text-sm font-semibold text-cyan-200 outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:px-5">
+        <summary className="cursor-pointer list-none px-4 py-4 text-sm font-semibold text-sky-700 outline-none focus-visible:ring-2 focus-visible:ring-sky-600 sm:px-5">
           Opciones avanzadas
           <span className="ml-2 text-xs font-normal text-slate-500">Slug, entrega, autorización, oferta, existencias y condiciones</span>
         </summary>
-        <div className="grid gap-5 border-t border-white/10 p-4 sm:p-5 md:grid-cols-2">
+        <div className="grid gap-5 border-t border-slate-200 p-4 sm:p-5 md:grid-cols-2">
           <div className="md:col-span-2">
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-slug`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-slug`}>
               Slug
             </label>
             <input
@@ -763,11 +764,11 @@ function DigitalProductForm({
               aria-invalid={Boolean(fieldError("slug"))}
             />
             <p className="mt-1 text-xs text-slate-500">Se genera automáticamente; puedes personalizarlo. Usa minúsculas y guiones.</p>
-            {fieldError("slug") ? <p className="mt-1 text-xs text-rose-200">{fieldError("slug")}</p> : null}
+            {fieldError("slug") ? <p className="mt-1 text-xs text-red-700">{fieldError("slug")}</p> : null}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-offer-source`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-offer-source`}>
               Origen del producto
             </label>
             <select
@@ -780,101 +781,101 @@ function DigitalProductForm({
             >
               {offerSourceOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
-            {fieldError("offer_source") ? <p className="mt-1 text-xs text-rose-200">{fieldError("offer_source")}</p> : null}
+            {fieldError("offer_source") ? <p className="mt-1 text-xs text-red-700">{fieldError("offer_source")}</p> : null}
           </div>
 
           {isSubscription || isThirdParty ? (
             <>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-brand`}>
+                <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-brand`}>
                   Marca o proveedor
                 </label>
                 <input id={`${operation}-${record?.id ?? "new"}-brand`} name="brand" maxLength={120} value={textValue(get("brand"))} onChange={(event) => set("brand", event.target.value)} className="field-control" aria-invalid={Boolean(fieldError("brand"))} />
-                {fieldError("brand") ? <p className="mt-1 text-xs text-rose-200">{fieldError("brand")}</p> : null}
+                {fieldError("brand") ? <p className="mt-1 text-xs text-red-700">{fieldError("brand")}</p> : null}
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-plan`}>
+                <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-plan`}>
                   Plan o edición
                 </label>
                 <input id={`${operation}-${record?.id ?? "new"}-plan`} name="plan_name" maxLength={120} value={textValue(get("plan_name"))} onChange={(event) => set("plan_name", event.target.value)} className="field-control" aria-invalid={Boolean(fieldError("plan_name"))} />
-                {fieldError("plan_name") ? <p className="mt-1 text-xs text-rose-200">{fieldError("plan_name")}</p> : null}
+                {fieldError("plan_name") ? <p className="mt-1 text-xs text-red-700">{fieldError("plan_name")}</p> : null}
               </div>
             </>
           ) : null}
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-distribution`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-distribution`}>
               Modalidad de entrega
             </label>
             <select id={`${operation}-${record?.id ?? "new"}-distribution`} name="distribution_method" value={textValue(get("distribution_method")) || "WHATSAPP_MANUAL"} onChange={(event) => set("distribution_method", event.target.value)} className="field-control" aria-invalid={Boolean(fieldError("distribution_method"))}>
               {deliveryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
-            {fieldError("distribution_method") ? <p className="mt-1 text-xs text-rose-200">{fieldError("distribution_method")}</p> : null}
+            {fieldError("distribution_method") ? <p className="mt-1 text-xs text-red-700">{fieldError("distribution_method")}</p> : null}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-family`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-family`}>
               Familia de producto <span className="font-normal text-slate-500">· opcional</span>
             </label>
             <input id={`${operation}-${record?.id ?? "new"}-family`} name="family_name" maxLength={120} value={textValue(get("family_name"))} onChange={(event) => set("family_name", event.target.value)} className="field-control" />
             <p className="mt-1 text-xs text-slate-500">Úsala solo si relacionas varias ediciones o planes.</p>
-            {fieldError("family_name") ? <p className="mt-1 text-xs text-rose-200">{fieldError("family_name")}</p> : null}
+            {fieldError("family_name") ? <p className="mt-1 text-xs text-red-700">{fieldError("family_name")}</p> : null}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-previous-price`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-previous-price`}>
               Precio anterior (USD) <span className="font-normal text-slate-500">· solo si hubo una oferta real</span>
             </label>
             <input id={`${operation}-${record?.id ?? "new"}-previous-price`} name="previous_price" type="number" min="0.01" max="9999999999.99" step="0.01" value={textValue(get("previous_price"))} onChange={(event) => set("previous_price", event.target.value)} className="field-control" aria-invalid={Boolean(fieldError("previous_price"))} />
-            {fieldError("previous_price") ? <p className="mt-1 text-xs text-rose-200">{fieldError("previous_price")}</p> : null}
+            {fieldError("previous_price") ? <p className="mt-1 text-xs text-red-700">{fieldError("previous_price")}</p> : null}
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-features`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-features`}>
               Características <span className="font-normal text-slate-500">· una por línea</span>
             </label>
             <textarea id={`${operation}-${record?.id ?? "new"}-features`} name="included_features" maxLength={4000} rows={3} value={textValue(get("included_features"))} onChange={(event) => set("included_features", event.target.value)} className="field-control resize-y py-2" aria-invalid={Boolean(fieldError("included_features"))} />
-            {fieldError("included_features") ? <p className="mt-1 text-xs text-rose-200">{fieldError("included_features")}</p> : null}
+            {fieldError("included_features") ? <p className="mt-1 text-xs text-red-700">{fieldError("included_features")}</p> : null}
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-conditions`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-conditions`}>
               Condiciones y restricciones
             </label>
             <textarea id={`${operation}-${record?.id ?? "new"}-conditions`} name="conditions" maxLength={4000} rows={3} value={textValue(get("conditions"))} onChange={(event) => set("conditions", event.target.value)} className="field-control resize-y py-2" aria-invalid={Boolean(fieldError("conditions"))} />
-            {fieldError("conditions") ? <p className="mt-1 text-xs text-rose-200">{fieldError("conditions")}</p> : null}
+            {fieldError("conditions") ? <p className="mt-1 text-xs text-red-700">{fieldError("conditions")}</p> : null}
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-description`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-description`}>
               Descripción completa <span className="font-normal text-slate-500">· opcional</span>
             </label>
             <textarea id={`${operation}-${record?.id ?? "new"}-description`} name="description" maxLength={12000} rows={4} value={textValue(get("description"))} onChange={(event) => set("description", event.target.value)} className="field-control resize-y py-2" aria-invalid={Boolean(fieldError("description"))} />
-            {fieldError("description") ? <p className="mt-1 text-xs text-rose-200">{fieldError("description")}</p> : null}
+            {fieldError("description") ? <p className="mt-1 text-xs text-red-700">{fieldError("description")}</p> : null}
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-activation`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-activation`}>
               Instrucciones internas de activación
             </label>
             <textarea id={`${operation}-${record?.id ?? "new"}-activation`} name="activation_instructions" maxLength={4000} rows={2} value={textValue(get("activation_instructions"))} onChange={(event) => set("activation_instructions", event.target.value)} className="field-control resize-y py-2" aria-invalid={Boolean(fieldError("activation_instructions"))} />
             <p className="mt-1 text-xs text-slate-500">Privadas para el equipo. No guardes claves, contraseñas ni datos de acceso.</p>
-            {fieldError("activation_instructions") ? <p className="mt-1 text-xs text-rose-200">{fieldError("activation_instructions")}</p> : null}
+            {fieldError("activation_instructions") ? <p className="mt-1 text-xs text-red-700">{fieldError("activation_instructions")}</p> : null}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-sort-order`}>
+            <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-sort-order`}>
               Orden en el catálogo
             </label>
             <input id={`${operation}-${record?.id ?? "new"}-sort-order`} name="sort_order" type="number" min="-100000" max="100000" step="1" value={textValue(get("sort_order")) || "0"} onChange={(event) => set("sort_order", event.target.value)} className="field-control" aria-invalid={Boolean(fieldError("sort_order"))} />
-            {fieldError("sort_order") ? <p className="mt-1 text-xs text-rose-200">{fieldError("sort_order")}</p> : null}
+            {fieldError("sort_order") ? <p className="mt-1 text-xs text-red-700">{fieldError("sort_order")}</p> : null}
           </div>
 
-          <div className="md:col-span-2 rounded-xl border border-white/10 bg-white/[0.025] p-4 text-sm leading-6 text-slate-400">
-            <p className="font-semibold text-slate-200">Impuestos y precio</p>
+          <div className="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-500">
+            <p className="font-semibold text-slate-800">Impuestos y precio</p>
             <p className="mt-1">El pedido digital registra este precio como importe total. No se aplica una tasa automática ni se calcula un IVA adicional. El pedido WhatsApp no almacena un desglose tributario; estas columnas existentes se usan solo si se configura un desglose.</p>
             {existingTaxBreakdown ? <input type="hidden" name="tax_breakdown_enabled" value="on" /> : null}
-            <label className="mt-3 flex min-h-11 items-center gap-3 text-sm text-slate-200">
+            <label className="mt-3 flex min-h-11 items-center gap-3 text-sm text-slate-800">
               <input
                 type="checkbox"
                 name="tax_breakdown_enabled"
@@ -884,12 +885,12 @@ function DigitalProductForm({
                   setHideFieldErrors(true);
                   setTaxBreakdownEnabled(event.target.checked);
                 }}
-                className="h-4 w-4 accent-cyan-300"
+                className="h-4 w-4 accent-sky-700"
               />
               <span>{existingTaxBreakdown ? "Desglose tributario guardado" : "Configurar desglose tributario (opcional)"}</span>
             </label>
             <p className="mt-1 text-xs">Configúralo solo si el medio de pago o documento fiscal lo requiere. Son importes en USD, no porcentajes; se debe indicar la clasificación fiscal correspondiente sin asumir una tasa universal. Al activarlo, bases e IVA deben sumar exactamente el precio total.</p>
-            {existingTaxBreakdown ? <p className="mt-1 text-xs text-amber-100">Este producto ya tiene importes fiscales registrados. Ajusta el desglose junto al precio; el formulario conservará estos datos y no los borra al editar.</p> : null}
+            {existingTaxBreakdown ? <p className="mt-1 text-xs text-amber-800">Este producto ya tiene importes fiscales registrados. Ajusta el desglose junto al precio; el formulario conservará estos datos y no los borra al editar.</p> : null}
             {taxBreakdownEnabled ? (
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 {([
@@ -898,7 +899,7 @@ function DigitalProductForm({
                   ["tax_iva", "IVA"],
                 ] as const).map(([name, label]) => (
                   <div key={name}>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-200" htmlFor={`${operation}-${record?.id ?? "new"}-${name}`}>{label} (USD)</label>
+                    <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-${name}`}>{label} (USD)</label>
                     <input
                       id={`${operation}-${record?.id ?? "new"}-${name}`}
                       name={name}
@@ -912,7 +913,7 @@ function DigitalProductForm({
                       className="field-control"
                       aria-invalid={Boolean(fieldError(name))}
                     />
-                    {fieldError(name) ? <p className="mt-1 text-xs text-rose-200">{fieldError(name)}</p> : null}
+                    {fieldError(name) ? <p className="mt-1 text-xs text-red-700">{fieldError(name)}</p> : null}
                   </div>
                 ))}
               </div>
@@ -923,7 +924,7 @@ function DigitalProductForm({
 
       {!hideFieldErrors && state.error ? <ActionMessage state={state} /> : null}
       {!state.error && state.success ? <ActionMessage state={state} /> : null}
-      <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
+      <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
         <button type="submit" disabled={pending} className="button-primary min-h-11 px-5 disabled:cursor-wait disabled:opacity-60">
           {pending ? "Guardando…" : operation === "create" ? "Crear producto" : "Guardar cambios"}
         </button>
@@ -971,8 +972,8 @@ function DigitalProductAction({
         type="submit"
         disabled={pending}
         className={operation === "deactivate"
-          ? "min-h-10 rounded-lg border border-amber-300/25 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-300/[0.06] disabled:opacity-50"
-          : "min-h-10 rounded-lg border border-white/15 px-3 text-sm font-semibold text-slate-200 hover:bg-white/[0.05] disabled:opacity-50"}
+          ? "min-h-10 rounded-lg border border-amber-200 px-3 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
+          : "min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50"}
       >
         {pending
           ? operation === "deactivate" ? "Desactivando…" : "Duplicando…"
@@ -1013,15 +1014,15 @@ function DigitalProductDeleteDialog({
       }}
       aria-labelledby={`delete-digital-title-${record.id}`}
       aria-describedby={`delete-digital-warning-${record.id}`}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-rose-300/25 bg-slate-950 p-0 text-white shadow-2xl backdrop:bg-black/75"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-red-200 bg-slate-100 p-0 text-slate-900 shadow-2xl backdrop:bg-black/75"
     >
       <div className="space-y-5 p-5 sm:p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-rose-200">Acción irreversible</p>
+          <p className="text-xs font-semibold text-red-700">Acción irreversible</p>
           <h2 id={`delete-digital-title-${record.id}`} className="mt-2 text-xl font-semibold">Eliminar servicio digital</h2>
         </div>
-        <p id={`delete-digital-warning-${record.id}`} className="text-sm leading-6 text-slate-300">
-          Vas a eliminar definitivamente <strong className="break-words text-white">«{record.title}»</strong>.
+        <p id={`delete-digital-warning-${record.id}`} className="text-sm leading-6 text-slate-600">
+          Vas a eliminar definitivamente <strong className="break-words text-slate-900">«{record.title}»</strong>.
           Esta acción puede ser irreversible. Los productos con pedidos asociados no se pueden borrar; sus pedidos y pagos históricos se conservarán.
         </p>
         <form
@@ -1036,7 +1037,7 @@ function DigitalProductDeleteDialog({
           <input type="hidden" name="record_id" value={record.id} />
           <input type="hidden" name="confirm_delete" value="confirmed" />
           <ActionMessage state={state} />
-          <div className="flex flex-wrap justify-end gap-3 border-t border-white/10 pt-4">
+          <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
@@ -1048,7 +1049,7 @@ function DigitalProductDeleteDialog({
             <button
               type="submit"
               disabled={pending}
-              className="min-h-11 rounded-xl border border-rose-300/35 bg-rose-500/15 px-4 font-semibold text-rose-100 hover:bg-rose-500/25 disabled:cursor-wait disabled:opacity-60"
+              className="min-h-11 rounded-xl border border-red-200 bg-red-50 px-4 font-semibold text-red-700 hover:bg-red-100 disabled:cursor-wait disabled:opacity-60"
             >
               {pending ? "Eliminando…" : "Eliminar definitivamente"}
             </button>
@@ -1066,7 +1067,7 @@ function DigitalProductDeleteAction({ record }: { record: AdminRecord }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-10 rounded-lg border border-rose-300/25 px-3 text-sm font-semibold text-rose-200 hover:bg-rose-300/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+        className="min-h-10 rounded-lg border border-red-200 px-3 text-sm font-semibold text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
       >
         Eliminar
       </button>
@@ -1109,27 +1110,21 @@ export default function DigitalServicesManager({
 
   return (
     <div className="space-y-8">
-      <section className="surface-card border-cyan-300/20 p-4 sm:p-6">
-        <div className="mb-5">
-          <p className="section-eyebrow">Catálogo</p>
-          <h2 className="mt-2 text-xl font-semibold text-white">Nuevo servicio digital</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-400">Completa los datos básicos. La autorización comercial se valida únicamente al publicar productos de terceros.</p>
-        </div>
+      <CreatePanel label="Añadir servicio digital">
         {categories.length === 0 ? (
-          <p className="mb-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-3 text-sm text-amber-100">
+          <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
             No hay categorías de servicios configuradas. Puedes guardar borradores y crear categorías desde{" "}
             <Link href="/admin/categorias" className="font-semibold underline underline-offset-2">Administrar categorías</Link>.
           </p>
         ) : null}
         <DigitalProductForm categories={categories} operation="create" />
-      </section>
+      </CreatePanel>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="section-eyebrow">Administración</p>
-            <h2 className="mt-2 text-xl font-semibold text-white">Productos</h2>
-            <p className="mt-1 text-sm text-slate-400">{filteredRecords.length} resultado(s); se muestran hasta 200 productos.</p>
+            <h2 className="text-lg font-semibold text-slate-900">Productos</h2>
+            <p className="mt-1 text-sm text-slate-500">{filteredRecords.length} resultado(s); se muestran hasta 200 productos.</p>
           </div>
           <label className="w-full sm:max-w-xs">
             <span className="sr-only">Buscar productos</span>
@@ -1143,21 +1138,21 @@ export default function DigitalServicesManager({
           </label>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="text-xs font-medium text-slate-400">
+          <label className="text-xs font-medium text-slate-500">
             Categoría
             <select value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setPage(0); }} className="field-control mt-1">
               <option value="">Todas las categorías</option>
               {categories.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
             </select>
           </label>
-          <label className="text-xs font-medium text-slate-400">
+          <label className="text-xs font-medium text-slate-500">
             Publicación
             <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(0); }} className="field-control mt-1">
               <option value="">Todos los estados</option>
               {statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </label>
-          <label className="text-xs font-medium text-slate-400">
+          <label className="text-xs font-medium text-slate-500">
             Disponibilidad
             <select value={availability} onChange={(event) => { setAvailability(event.target.value); setPage(0); }} className="field-control mt-1">
               <option value="">Todas</option>
@@ -1165,15 +1160,15 @@ export default function DigitalServicesManager({
             </select>
           </label>
           <div className="flex items-end">
-            <Link href="/servicios-digitales" target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/15 px-4 text-sm font-semibold text-cyan-200 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+            <Link href="/servicios-digitales" target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-sky-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
               Vista previa de la tienda
             </Link>
           </div>
         </div>
 
         {visibleRecords.length === 0 ? (
-          <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-slate-400" role="status">
-            {records.length === 0 ? "Aún no hay productos. Crea el primero arriba." : "No hay productos que coincidan con estos filtros."}
+          <p className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-slate-500" role="status">
+            {records.length === 0 ? "Aún no hay productos. Añade el primero." : "No hay productos que coincidan con estos filtros."}
           </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
@@ -1194,27 +1189,27 @@ export default function DigitalServicesManager({
                     <ProductImage key={imageUrl} src={imageUrl} alt="" className="aspect-square w-24 shrink-0 overflow-hidden rounded-xl sm:w-28" sizes="7rem" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={`inline-flex min-h-6 items-center rounded-full border px-2 text-[11px] font-semibold ${active ? "border-emerald-300/25 bg-emerald-300/[0.06] text-emerald-100" : "border-white/10 bg-white/[0.04] text-slate-300"}`}>
+                        <span className={`inline-flex min-h-6 items-center rounded-full border px-2 text-[11px] font-semibold ${active ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
                           {statusLabel(textValue(fields.status))}
                         </span>
                         <span className="text-xs text-slate-500">{availabilityLabel(textValue(fields.availability_status))}</span>
                       </div>
-                      <h3 className="mt-2 line-clamp-2 break-words font-semibold text-white">{record.title}</h3>
-                      <p className="mt-1 line-clamp-1 text-xs text-cyan-200">{textValue(fields.category_name) || "Sin categoría"} · {typeLabel(textValue(fields.license_type))}</p>
-                      {textValue(fields.brand) || textValue(fields.plan_name) ? <p className="mt-1 line-clamp-1 text-xs text-slate-400">{[textValue(fields.brand), textValue(fields.plan_name)].filter(Boolean).join(" · ")}</p> : null}
+                      <h3 className="mt-2 line-clamp-2 break-words font-semibold text-slate-900">{record.title}</h3>
+                      <p className="mt-1 line-clamp-1 text-xs text-sky-700">{textValue(fields.category_name) || "Sin categoría"} · {typeLabel(textValue(fields.license_type))}</p>
+                      {textValue(fields.brand) || textValue(fields.plan_name) ? <p className="mt-1 line-clamp-1 text-xs text-slate-500">{[textValue(fields.brand), textValue(fields.plan_name)].filter(Boolean).join(" · ")}</p> : null}
                       <div className="mt-2 flex flex-wrap items-baseline gap-2">
                         {discounted ? <span className="text-xs text-slate-500 line-through">{formatPrice(fields.previous_price)}</span> : null}
-                        <span className="font-bold text-white">{formatPrice(fields.price)}</span>
-                        {discounted ? <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[11px] font-bold text-rose-200">-{discount}%</span> : null}
+                        <span className="font-semibold text-slate-900">{formatPrice(fields.price)}</span>
+                        {discounted ? <span className="rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-700">-{discount}%</span> : null}
                       </div>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 border-t border-white/10 px-4 py-3 sm:px-5">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 px-4 py-3 sm:px-5">
                     <details id={`edit-digital-${record.id}`} className="group min-w-0 flex-1">
-                      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg bg-cyan-300 px-3 text-sm font-semibold text-slate-950 hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg bg-sky-700 px-3 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                         Editar
                       </summary>
-                      <div className="mt-4 border-t border-white/10 pt-4">
+                      <div className="mt-4 border-t border-slate-200 pt-4">
                         <DigitalProductForm categories={categories} record={record} operation="update" />
                       </div>
                     </details>
@@ -1231,7 +1226,7 @@ export default function DigitalServicesManager({
         {pageCount > 1 ? (
           <nav className="flex items-center justify-between gap-4" aria-label="Paginación de productos">
             <button type="button" disabled={page === 0} onClick={() => setPage((current) => Math.max(current - 1, 0))} className="button-secondary min-h-11 px-4 disabled:opacity-40">Anterior</button>
-            <p className="text-sm text-slate-400" aria-live="polite">Página {page + 1} de {pageCount}</p>
+            <p className="text-sm text-slate-500" aria-live="polite">Página {page + 1} de {pageCount}</p>
             <button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage((current) => Math.min(current + 1, pageCount - 1))} className="button-secondary min-h-11 px-4 disabled:opacity-40">Siguiente</button>
           </nav>
         ) : null}

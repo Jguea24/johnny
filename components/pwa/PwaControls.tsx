@@ -171,13 +171,13 @@ export default function PwaControls() {
         <button
           type="button"
           onClick={() => void installApp()}
-          className="min-h-11 rounded-full border border-cyan-200/30 bg-slate-950/95 px-4 text-sm font-semibold text-cyan-100 shadow-xl hover:border-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          className="install-prompt min-h-11 rounded-full border border-cyan-200/30 bg-slate-950/95 px-4 text-sm font-semibold text-cyan-100 shadow-xl hover:border-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
         >
           Instalar Johnny
         </button>
       ) : null}
       {showManualHelp && manualInstructions ? (
-        <details className="max-w-sm rounded-xl border border-white/15 bg-slate-950/95 px-4 py-2 text-sm text-slate-200 shadow-xl">
+        <details className="install-prompt max-w-sm rounded-xl border border-white/15 bg-slate-950/95 px-4 py-2 text-sm text-slate-200 shadow-xl">
           <summary className="min-h-7 cursor-pointer font-medium text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
             Añadir Johnny al dispositivo
           </summary>

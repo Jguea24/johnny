@@ -3,7 +3,6 @@ import "server-only";
 import { io } from "next/cache";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { isMissingServiceKindColumn } from "@/lib/service-kind";
 import type { Database, ServiceKind } from "@/types/database";
 
 type ServiceRow = Database["public"]["Tables"]["services"]["Row"];
@@ -186,40 +185,6 @@ export async function getPublicServices(
         .order("sort_order", { ascending: true });
 
   if (result.error) {
-    if (isMissingServiceKindColumn(result.error)) {
-      if (serviceKind === "TECHNOLOGICAL") {
-        const legacyResult = await supabase
-          .from("services")
-          .select("id,title,slug,short_description,description,icon,image_url,price,category_id")
-          .eq("status", "ACTIVE")
-          .order("sort_order", { ascending: true });
-        if (legacyResult.error) {
-          logReadError("services legacy schema", legacyResult.error);
-          return emptyListing("error");
-        }
-        return {
-          status: "ready",
-          data: (legacyResult.data ?? []).map((service) => ({ ...service, service_kind: "TECHNOLOGICAL" as const })),
-        };
-      }
-      return {
-        status: "error",
-        data: [],
-        message:
-          "El catálogo digital estará disponible cuando se actualice el esquema de la base de datos.",
-      };
-    }
-    if (serviceKind === "DIGITAL") {
-      const message = result.error.message?.toLowerCase() ?? "";
-      const requiredColumns = ["brand", "family_name", "plan_name", "offer_source", "duration_unit", "distribution_authorized"];
-      if (requiredColumns.some((column) => message.includes(column))) {
-        return {
-          status: "error",
-          data: [],
-          message: "El catálogo de planes digitales necesita la migración local pendiente de aplicar en Supabase.",
-        };
-      }
-    }
     logReadError("services", result.error);
     return emptyListing("error");
   }
@@ -239,21 +204,6 @@ export async function getPublicService(
     .eq("status", "ACTIVE")
     .eq("slug", slug)
     .maybeSingle();
-  if (result.error && isMissingServiceKindColumn(result.error)) {
-    const legacyResult = await supabase
-      .from("services")
-      .select("id,title,slug,short_description,description,icon,image_url,price,category_id")
-      .eq("status", "ACTIVE")
-      .eq("slug", slug)
-      .maybeSingle();
-    if (legacyResult.error) {
-      logReadError("service detail legacy schema", legacyResult.error);
-      return emptyRecord("error");
-    }
-    return legacyResult.data
-      ? { status: "ready", data: { ...legacyResult.data, service_kind: "TECHNOLOGICAL" } }
-      : emptyRecord<PublicService>("not-found");
-  }
   if (result.error) {
     logReadError("service detail", result.error);
     return emptyRecord<PublicService>("error");
