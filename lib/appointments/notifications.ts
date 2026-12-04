@@ -1,4 +1,5 @@
 import "server-only";
+import { createTransport } from "nodemailer";
 import { dayKey, formatDay, formatTimeRange } from "@/lib/appointments/schedule";
 import { getConfiguredSiteUrl } from "@/lib/site-url";
 
@@ -48,11 +49,40 @@ type Email = {
   idempotencyKey?: string;
 };
 
+type Message = { to: string; replyTo?: string; subject: string; html: string; text: string };
+
+/** Gmail writes to anyone. Resend needs a verified domain for that. */
+async function sendWithGmail(user: string, pass: string, message: Message) {
+  const gmail = createTransport({
+    service: "gmail",
+    auth: { user, pass },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 8000,
+  });
+  await gmail.sendMail({ ...message, from: { name: "Johnny Grefa", address: user } });
+}
+
+async function sendWithResend(apiKey: string, from: string, { replyTo, ...message }: Message, idempotencyKey?: string) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
+    body: JSON.stringify({ ...message, from, reply_to: replyTo }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw Object.assign(new Error("Resend rejected the email."), { code: `HTTP ${response.status}` });
+}
+
 /** Returns whether the email provider accepted the message. */
 async function sendEmail({ to, subject, heading, intro, details, link, replyTo, idempotencyKey }: Email): Promise<boolean> {
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim();
-  if (!apiKey || !from) return false;
 
   const origin = getConfiguredSiteUrl()?.origin;
   const url = origin ? `${origin}${link.path}` : "";
@@ -70,28 +100,22 @@ async function sendEmail({ to, subject, heading, intro, details, link, replyTo, 
       </div>
     </div>`;
 
+  const message = {
+    to,
+    replyTo,
+    subject: subject.replace(/[\r\n]/g, " ").slice(0, 150),
+    html,
+    text: [intro, ...details, url].filter(Boolean).join("\n"),
+  };
+
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: replyTo,
-        subject: subject.replace(/[\r\n]/g, " ").slice(0, 150),
-        html,
-        text: [intro, ...details, url].filter(Boolean).join("\n"),
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) console.error(`Appointment email failed. Resend HTTP status: ${response.status}.`);
-    return response.ok;
-  } catch {
-    console.error("Appointment email failed due to a network or timeout error.");
+    if (gmailUser && gmailPassword) await sendWithGmail(gmailUser, gmailPassword, message);
+    else if (apiKey && from) await sendWithResend(apiKey, from, message, idempotencyKey);
+    else throw Object.assign(new Error("Email is not configured."), { code: "NOT_CONFIGURED" });
+    return true;
+  } catch (error) {
+    const code = error instanceof Error && "code" in error ? error.code : "UNKNOWN";
+    console.error(`Appointment email failed. Code: ${code}.`);
     return false;
   }
 }
@@ -124,8 +148,8 @@ export async function notifyBusiness(
   appointment: AppointmentEmail & { customer_phone: string | null },
 ) {
   const to = process.env.APPOINTMENTS_EMAIL?.trim();
-  if (!to || !process.env.RESEND_API_KEY?.trim()) {
-    console.error("The business was not told about an appointment. Set RESEND_API_KEY, RESEND_FROM_EMAIL and APPOINTMENTS_EMAIL.");
+  if (!to) {
+    console.error("The business was not told about an appointment. Set APPOINTMENTS_EMAIL.");
     return;
   }
   const heading = event === "booked" ? "Nueva cita por confirmar" : "Un cliente cambió su cita";

@@ -45,9 +45,11 @@ estar libre en los demás. Las reglas están en
 `supabase/migrations/20261204000000_appointment_booking_rules.sql` y sus pruebas
 en `supabase/tests/appointments_test.sql` (`supabase test db`).
 
-Con `RESEND_API_KEY` y `RESEND_FROM_EMAIL` se envía un correo al solicitar,
-confirmar o cancelar una cita. Con `APPOINTMENTS_EMAIL` también se avisa a ese
-correo cuando un cliente pide una cita o cambia su horario.
+Al solicitar, confirmar o cancelar una cita se envía un correo al cliente. Sale
+desde Gmail con `GMAIL_USER` y `GMAIL_APP_PASSWORD` (una contraseña de aplicación
+de Google) o, si faltan, desde Resend con `RESEND_API_KEY` y `RESEND_FROM_EMAIL`.
+Resend solo escribe a clientes con un dominio verificado. Con `APPOINTMENTS_EMAIL`
+también se avisa a ese correo cuando un cliente pide una cita o cambia su horario.
 
 ## Verificación de cuentas
 
