@@ -22,8 +22,10 @@ import type { Database } from "@/types/database";
 export type AuthActionState = {
   error?: string;
   success?: string;
-  resendEmail?: string;
-  resendAvailable?: boolean;
+  /** Account that still has to enter its verification code. */
+  verifyEmail?: string;
+  /** What the person typed, so an error does not empty the form. */
+  fields?: { fullName?: string; email?: string };
 };
 
 const credentialsSchema = z.object({
@@ -41,6 +43,11 @@ const registrationSchema = credentialsSchema.extend({
 
 const recoverySchema = z.object({
   email: z.string().trim().email("Escribe un correo electrónico válido.").max(254),
+});
+
+const verificationSchema = recoverySchema.extend({
+  code: z.string().transform((code) => code.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{6,10}$/, "Escribe el código completo, solo con números.")),
 });
 
 const profileSchema = z.object({
@@ -82,6 +89,11 @@ function getValue(formData: FormData, name: string): FormDataEntryValue | null {
   return formData.get(name);
 }
 
+function getText(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+}
+
 async function getConfiguredSiteOrigin(): Promise<string> {
   const url = getConfiguredSiteUrl();
   if (!url) {
@@ -96,24 +108,25 @@ function getSignupConfirmationUrl(origin: string): string {
   return new URL("/auth/callback?next=%2Fperfil", origin).toString();
 }
 
-function confirmationEmailError(error: {
-  code?: string;
-  name?: string;
-}): string {
-  if (error.code === "email_address_not_authorized") {
-    return "Supabase rechazó el destinatario porque el SMTP predeterminado solo permite enviar a direcciones autorizadas del equipo. Configura un SMTP personalizado en Supabase.";
-  }
-  if (
-    error.code === "over_email_send_rate_limit" ||
-    error.code === "over_request_rate_limit" ||
-    error.code === "email_rate_limit_exceeded"
-  ) {
-    return "Se alcanzó el límite de correos de autenticación. Espera al menos un minuto antes de volver a intentarlo.";
+function signupError(error: { code?: string; name?: string }): string {
+  switch (error.code) {
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return "Se pidieron demasiados códigos. Espera unos minutos e inténtalo de nuevo.";
+    case "weak_password":
+      return "Elige una contraseña más segura, con letras y números.";
+    case "email_address_invalid":
+      return "Ese correo no es válido. Revísalo e inténtalo de nuevo.";
+    case "user_already_exists":
+    case "email_exists":
+      return "Ya existe una cuenta con ese correo. Inicia sesión.";
+    case "signup_disabled":
+      return "El registro está cerrado en este momento.";
   }
   if (error.name === "AuthRetryableFetchError") {
-    return "No se pudo conectar con Supabase Auth. Inténtalo de nuevo más tarde.";
+    return "No hay conexión con el servicio de cuentas. Inténtalo en unos minutos.";
   }
-  return "Supabase no pudo procesar el correo de confirmación. Revisa la configuración SMTP del proyecto e inténtalo más tarde.";
+  return "No pudimos enviar el código a ese correo. Inténtalo más tarde o escríbenos por WhatsApp.";
 }
 
 function logAuthEmailError(operation: string, error: { code?: string; status?: number }) {
@@ -122,63 +135,11 @@ function logAuthEmailError(operation: string, error: { code?: string; status?: n
   );
 }
 
-export async function signInAction(
-  _previous: AuthActionState,
+/** Takes a person who just signed in to the page they wanted. */
+async function openAccount(
+  supabase: Awaited<ReturnType<typeof createClient>>,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const parsed = credentialsSchema.safeParse({
-    email: getValue(formData, "email"),
-    password: getValue(formData, "password"),
-  });
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Revisa los datos." };
-  }
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: parsed.data.email.toLowerCase(),
-    password: parsed.data.password,
-  });
-  if (error) {
-    if (isAuthRetryableFetchError(error)) {
-      return {
-        error: "No fue posible conectar con el servicio de autenticación. Inténtalo más tarde.",
-      };
-    }
-    if (isAuthApiError(error)) {
-      if (error.code === "invalid_credentials") {
-        return { error: "El correo o la contraseña son incorrectos." };
-      }
-      if (error.code === "email_not_confirmed") {
-        return {
-          error: "Confirma tu correo electrónico antes de iniciar sesión.",
-          resendEmail: parsed.data.email.toLowerCase(),
-        };
-      }
-      if (error.code === "over_request_rate_limit") {
-        return {
-          error: "Se realizaron demasiados intentos. Espera un momento e inténtalo de nuevo.",
-        };
-      }
-      console.error(
-        `Supabase rejected sign-in. Code: ${error.code ?? "UNKNOWN"}; status: ${error.status}.`,
-      );
-      return {
-        error: "El servicio de autenticación rechazó la solicitud. Inténtalo más tarde.",
-      };
-    }
-    console.error(`Supabase sign-in failed. Error type: ${error.name}.`);
-    return {
-      error: "No se pudo completar el inicio de sesión. Inténtalo más tarde.",
-    };
-  }
-  if (!data.session) {
-    return {
-      error:
-        "Supabase aceptó el inicio de sesión, pero no devolvió una sesión. Inténtalo nuevamente.",
-    };
-  }
-
   const identity = await getAuthenticatedProfileRole(supabase);
   if (identity.status === "unauthenticated") {
     return {
@@ -214,18 +175,78 @@ export async function signInAction(
   redirect(getAuthenticatedDestination(identity.role, nextPath));
 }
 
+export async function signInAction(
+  _previous: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const fields = { email: getText(formData, "email") };
+  const parsed = credentialsSchema.safeParse({
+    email: fields.email,
+    password: getValue(formData, "password"),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Revisa los datos.", fields };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email.toLowerCase(),
+    password: parsed.data.password,
+  });
+  if (error) {
+    if (isAuthRetryableFetchError(error)) {
+      return {
+        error: "No fue posible conectar con el servicio de autenticación. Inténtalo más tarde.",
+        fields,
+      };
+    }
+    if (isAuthApiError(error)) {
+      if (error.code === "invalid_credentials") {
+        return { error: "El correo o la contraseña son incorrectos.", fields };
+      }
+      if (error.code === "email_not_confirmed") {
+        return { verifyEmail: parsed.data.email.toLowerCase() };
+      }
+      if (error.code === "over_request_rate_limit") {
+        return {
+          error: "Se realizaron demasiados intentos. Espera un momento e inténtalo de nuevo.",
+          fields,
+        };
+      }
+      console.error(
+        `Supabase rejected sign-in. Code: ${error.code ?? "UNKNOWN"}; status: ${error.status}.`,
+      );
+      return {
+        error: "El servicio de autenticación rechazó la solicitud. Inténtalo más tarde.",
+      };
+    }
+    console.error(`Supabase sign-in failed. Error type: ${error.name}.`);
+    return {
+      error: "No se pudo completar el inicio de sesión. Inténtalo más tarde.",
+    };
+  }
+  if (!data.session) {
+    return {
+      error:
+        "Supabase aceptó el inicio de sesión, pero no devolvió una sesión. Inténtalo nuevamente.",
+    };
+  }
+
+  return openAccount(supabase, formData);
+}
+
 export async function signUpAction(
   _previous: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
+  const fields = { fullName: getText(formData, "full_name"), email: getText(formData, "email") };
   const parsed = registrationSchema.safeParse({
-    fullName: getValue(formData, "full_name"),
-    email: getValue(formData, "email"),
+    ...fields,
     password: getValue(formData, "password"),
     passwordConfirm: getValue(formData, "password_confirm"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Revisa los datos." };
+    return { error: parsed.error.issues[0]?.message ?? "Revisa los datos.", fields };
   }
 
   let emailRedirectTo: string;
@@ -250,28 +271,42 @@ export async function signUpAction(
   });
   if (error) {
     logAuthEmailError("signup", error);
-    return { error: confirmationEmailError(error) };
+    return { error: signupError(error), fields };
   }
-  if (data.session) redirect("/perfil");
-  if (!data.user) {
-    return {
-      error: "Supabase no devolvió una cuenta para el registro. No se completó la solicitud.",
-    };
+  if (data.session) return openAccount(supabase, formData);
+  // Supabase answers the same for an email that already has an account, so nobody can find out who is registered.
+  return { verifyEmail: parsed.data.email.toLowerCase() };
+}
+
+export async function verifySignupAction(
+  _previous: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const parsed = verificationSchema.safeParse({
+    email: getValue(formData, "email"),
+    code: getText(formData, "code"),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Revisa el código." };
   }
-  if (data.user.identities?.length === 0) {
-    return {
-      success:
-        "Supabase aceptó la solicitud. Si la cuenta puede registrarse, recibirás instrucciones para confirmar el correo. Revisa también spam y promociones.",
-      resendEmail: parsed.data.email.toLowerCase(),
-      resendAvailable: true,
-    };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({
+    email: parsed.data.email.toLowerCase(),
+    token: parsed.data.code,
+    type: "email",
+  });
+  if (error) {
+    logAuthEmailError("code verification", error);
+    if (error.code === "otp_expired") {
+      return { error: "El código no es correcto o ya caducó. Revísalo o pide otro." };
+    }
+    if (error.code === "over_request_rate_limit") {
+      return { error: "Se realizaron demasiados intentos. Espera unos minutos." };
+    }
+    return { error: "No pudimos verificar el código. Inténtalo en unos minutos." };
   }
-  return {
-    success:
-      "La cuenta se creó y está pendiente de confirmación. Supabase aceptó la solicitud de correo; revisa tu bandeja, spam y promociones. El envío no garantiza la entrega final.",
-    resendEmail: parsed.data.email.toLowerCase(),
-    resendAvailable: true,
-  };
+  return openAccount(supabase, formData);
 }
 
 export async function resendSignupConfirmationAction(
@@ -303,17 +338,9 @@ export async function resendSignupConfirmationAction(
   });
   if (error) {
     logAuthEmailError("confirmation resend", error);
-    return {
-      error: confirmationEmailError(error),
-      resendEmail: parsed.data.email.toLowerCase(),
-    };
+    return { error: signupError(error) };
   }
-
-  return {
-    success:
-      "Supabase aceptó la solicitud de reenvío. Si la cuenta está pendiente de confirmación, revisa tu bandeja, spam y promociones.",
-    resendEmail: parsed.data.email.toLowerCase(),
-  };
+  return { success: "Si tu cuenta está pendiente, te llegará un código nuevo. Usa siempre el último." };
 }
 
 export async function requestPasswordResetAction(

@@ -49,6 +49,16 @@ Con `RESEND_API_KEY` y `RESEND_FROM_EMAIL` se envía un correo al solicitar,
 confirmar o cancelar una cita. Con `APPOINTMENTS_EMAIL` también se avisa a ese
 correo cuando un cliente pide una cita o cambia su horario.
 
+## Verificación de cuentas
+
+Al registrarse, el cliente recibe un código y lo escribe en la página. Supabase
+envía ese correo, así que el proyecto necesita en su panel:
+
+- Un SMTP propio (Authentication > Emails > SMTP Settings). Sin él, Supabase solo
+  envía a los miembros del equipo.
+- El contenido de `supabase/templates/confirmation.html` en la plantilla
+  "Confirm signup".
+
 ## Base de datos
 
 `supabase/migrations/20261008000000_initial_schema.sql` crea las tablas,

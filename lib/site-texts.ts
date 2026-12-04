@@ -105,7 +105,7 @@ export const textGroups = {
     login_text: ["Iniciar sesión, descripción", "Accede a tus citas, cursos y servicios. El panel correspondiente a tu cuenta se abrirá automáticamente."],
     register_label: ["Crear cuenta, etiqueta", "Únete"],
     register_title: ["Crear cuenta, título", "Crear cuenta"],
-    register_text: ["Crear cuenta, descripción", "Regístrate para administrar tu perfil. Confirma tu correo electrónico antes de iniciar sesión."],
+    register_text: ["Crear cuenta, descripción", "Con tu cuenta agendas citas y ves tus solicitudes. Te enviaremos un código para verificar tu correo."],
     recovery_label: ["Contraseña, etiqueta", "Seguridad de cuenta"],
     recovery_title: ["Recuperar contraseña, título", "Recuperar contraseña"],
     recovery_text: ["Recuperar contraseña, descripción", "Te enviaremos un enlace si existe una cuenta con el correo indicado."],

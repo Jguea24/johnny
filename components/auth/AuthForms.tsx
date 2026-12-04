@@ -8,10 +8,14 @@ import {
   signInAction,
   signUpAction,
   updatePasswordAction,
+  verifySignupAction,
   type AuthActionState,
 } from "@/lib/auth/actions";
 
 const initialState: AuthActionState = {};
+
+const withNext = (path: string, nextPath?: string) =>
+  nextPath ? `${path}?next=${encodeURIComponent(nextPath)}` : path;
 
 function FormFeedback({ state }: { state: AuthActionState }) {
   if (!state.error && !state.success) return null;
@@ -84,10 +88,11 @@ function SubmitButton({
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
   const [state, action, pending] = useActionState(signInAction, initialState);
+  if (state.verifyEmail) return <VerificationForm email={state.verifyEmail} nextPath={nextPath} />;
   return (
     <form action={action} className="space-y-5">
       {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
-      <FormField id="email" label="Correo electrónico" type="email" autoComplete="email" />
+      <FormField id="email" label="Correo electrónico" type="email" autoComplete="email" defaultValue={state.fields?.email} />
       <FormField
         id="password"
         label="Contraseña"
@@ -95,9 +100,6 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         autoComplete="current-password"
       />
       <FormFeedback state={state} />
-      {state.resendEmail ? (
-        <ResendConfirmationForm initialEmail={state.resendEmail} />
-      ) : null}
       <SubmitButton disabled={pending}>
         {pending ? "Iniciando sesión…" : "Iniciar sesión"}
       </SubmitButton>
@@ -108,7 +110,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         >
           ¿Olvidaste tu contraseña?
         </Link>
-        <Link href="/registro" className="text-slate-700 hover:text-blue-900">
+        <Link href={withNext("/registro", nextPath)} className="text-slate-700 hover:text-blue-900">
           Crear cuenta
         </Link>
       </div>
@@ -116,12 +118,14 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   );
 }
 
-export function RegistrationForm() {
+export function RegistrationForm({ nextPath }: { nextPath?: string }) {
   const [state, action, pending] = useActionState(signUpAction, initialState);
+  if (state.verifyEmail) return <VerificationForm email={state.verifyEmail} nextPath={nextPath} justSent />;
   return (
     <form action={action} className="space-y-5">
-      <FormField id="full_name" label="Nombre completo" autoComplete="name" />
-      <FormField id="email" label="Correo electrónico" type="email" autoComplete="email" />
+      {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
+      <FormField id="full_name" label="Nombre completo" autoComplete="name" defaultValue={state.fields?.fullName} />
+      <FormField id="email" label="Correo electrónico" type="email" autoComplete="email" defaultValue={state.fields?.email} />
       <FormField
         id="password"
         label="Contraseña (mínimo 8 caracteres)"
@@ -135,15 +139,12 @@ export function RegistrationForm() {
         autoComplete="new-password"
       />
       <FormFeedback state={state} />
-      {state.resendAvailable && state.resendEmail ? (
-        <ResendConfirmationForm initialEmail={state.resendEmail} />
-      ) : null}
       <SubmitButton disabled={pending}>
         {pending ? "Creando cuenta…" : "Crear cuenta"}
       </SubmitButton>
       <p className="text-center text-sm text-slate-600">
         ¿Ya tienes cuenta?{" "}
-        <Link href="/login" className="text-blue-700 hover:text-blue-900">
+        <Link href={withNext("/login", nextPath)} className="text-blue-700 hover:text-blue-900">
           Inicia sesión
         </Link>
       </p>
@@ -151,56 +152,68 @@ export function RegistrationForm() {
   );
 }
 
-export function ResendConfirmationForm({ initialEmail }: { initialEmail: string }) {
-  const [cooldown, setCooldown] = useState(0);
-  const [state, serverAction, pending] = useActionState(
-    async (previous: AuthActionState, formData: FormData) => {
-      const result = await resendSignupConfirmationAction(previous, formData);
-      if (
-        result.success ||
-        result.error?.toLowerCase().includes("límite de correos")
-      ) {
-        setCooldown(60);
-      }
-      return result;
-    },
-    initialState,
+function VerificationForm({ email, nextPath, justSent = false }: { email: string; nextPath?: string; justSent?: boolean }) {
+  const [state, action, pending] = useActionState(verifySignupAction, initialState);
+  return (
+    <div className="space-y-5">
+      <p className="text-sm leading-6 text-slate-700" role="status">
+        {justSent ? "Te enviamos un código a " : "Falta verificar tu cuenta. Escribe el código que enviamos a "}
+        <strong className="break-words font-semibold text-slate-900">{email}</strong>. Si no lo ves, revisa el correo no deseado.
+      </p>
+      <form action={action} className="space-y-5">
+        <input type="hidden" name="email" value={email} />
+        {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
+        <div>
+          <label htmlFor="code" className="mb-2 block text-sm font-medium text-slate-700">Código de verificación</label>
+          <input
+            id="code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={12}
+            required
+            autoFocus
+            className="field-control text-center text-xl tabular-nums tracking-widest"
+          />
+        </div>
+        <FormFeedback state={state} />
+        <SubmitButton disabled={pending}>{pending ? "Verificando…" : "Verificar mi cuenta"}</SubmitButton>
+      </form>
+      <ResendCode email={email} justSent={justSent} />
+      <p className="text-center text-sm text-slate-600">
+        ¿Ya tenías una cuenta o el correo está mal?{" "}
+        <button type="button" onClick={() => window.location.reload()} className="text-blue-700 hover:text-blue-900">
+          Volver
+        </button>
+      </p>
+    </div>
   );
-  const cooldownActive = cooldown > 0;
+}
+
+/** Supabase accepts one email per minute. */
+const resendWait = 60;
+
+function ResendCode({ email, justSent }: { email: string; justSent: boolean }) {
+  const [wait, setWait] = useState(justSent ? resendWait : 0);
+  const [state, action, pending] = useActionState(async (previous: AuthActionState, formData: FormData) => {
+    const result = await resendSignupConfirmationAction(previous, formData);
+    setWait(resendWait);
+    return result;
+  }, initialState);
+  const waiting = wait > 0;
   useEffect(() => {
-    if (!cooldownActive) return;
-    const timer = window.setInterval(
-      () => setCooldown((remaining) => Math.max(remaining - 1, 0)),
-      1000,
-    );
+    if (!waiting) return;
+    const timer = window.setInterval(() => setWait((seconds) => Math.max(seconds - 1, 0)), 1000);
     return () => window.clearInterval(timer);
-  }, [cooldownActive]);
+  }, [waiting]);
 
   return (
-    <form action={serverAction} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <p className="text-sm font-medium text-slate-700">¿No recibiste el correo?</p>
-      <FormField
-        id="email"
-        label="Correo para reenviar la confirmación"
-        type="email"
-        autoComplete="email"
-        defaultValue={initialEmail}
-      />
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="email" value={email} />
       <FormFeedback state={state} />
-      <button
-        type="submit"
-        disabled={pending || cooldown > 0}
-        className="button-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {pending
-          ? "Solicitando…"
-          : cooldown > 0
-            ? `Reenviar en ${cooldown} s`
-            : "Reenviar confirmación"}
+      <button type="submit" disabled={pending || waiting} className="button-secondary w-full">
+        {pending ? "Enviando…" : waiting ? `Pedir otro código en ${wait} s` : "Enviar otro código"}
       </button>
-      <p className="text-xs leading-5 text-slate-600">
-        Supabase limita los reenvíos; espera al menos 60 segundos entre solicitudes.
-      </p>
     </form>
   );
 }
