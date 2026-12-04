@@ -8,6 +8,8 @@ import {
   type AdminActionState,
 } from "@/lib/admin/actions";
 import CreatePanel from "@/components/admin/CreatePanel";
+import RecordCard, { EditPanel, RecordGrid, SearchField } from "@/components/admin/RecordCard";
+import Icon from "@/components/ui/Icon";
 import type { AdminRecord } from "@/components/admin/record-fields";
 
 type CategoryOption = { value: string; label: string };
@@ -173,7 +175,7 @@ function ProductImage({
   if (!src || failed) {
     return (
       <div
-        className={`${className} flex items-center justify-center bg-slate-100 text-4xl text-sky-700`}
+        className={`${className} flex items-center justify-center bg-slate-100 text-4xl text-blue-600`}
         aria-label="Sin portada disponible"
       >
         ◇
@@ -303,12 +305,12 @@ function DigitalProductForm({
       ) : null}
 
       <section className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 md:grid-cols-2">
-        <h3 className="md:col-span-2 text-sm font-semibold text-sky-700">
+        <h3 className="md:col-span-2 text-sm font-semibold text-blue-600">
           Información principal
         </h3>
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-title`}>
-            Nombre comercial <span className="text-sky-700">*</span>
+            Nombre comercial <span className="text-blue-600">*</span>
           </label>
           <input
             id={`${operation}-${record?.id ?? "new"}-title`}
@@ -355,7 +357,7 @@ function DigitalProductForm({
 
         <div className="md:col-span-2">
           <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-short-description`}>
-            Descripción corta <span className="text-sky-700">*</span>
+            Descripción corta <span className="text-blue-600">*</span>
           </label>
           <textarea
             id={`${operation}-${record?.id ?? "new"}-short-description`}
@@ -393,7 +395,7 @@ function DigitalProductForm({
 
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-product-type`}>
-            Tipo de producto <span className="text-sky-700">*</span>
+            Tipo de producto <span className="text-blue-600">*</span>
           </label>
           <select
             id={`${operation}-${record?.id ?? "new"}-product-type`}
@@ -425,7 +427,7 @@ function DigitalProductForm({
 
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-price`}>
-            Precio total (USD){isPublished ? <span className="text-sky-700"> *</span> : null}
+            Precio total (USD){isPublished ? <span className="text-blue-600"> *</span> : null}
           </label>
           <input
             id={`${operation}-${record?.id ?? "new"}-price`}
@@ -623,7 +625,7 @@ function DigitalProductForm({
           <>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-brand`}>
-                Marca o proveedor{isPublished && isThirdParty ? <span className="text-sky-700"> *</span> : null}
+                Marca o proveedor{isPublished && isThirdParty ? <span className="text-blue-600"> *</span> : null}
               </label>
               <input
                 id={`${operation}-${record?.id ?? "new"}-brand`}
@@ -639,7 +641,7 @@ function DigitalProductForm({
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor={`${operation}-${record?.id ?? "new"}-plan`}>
-                Plan o edición{isPublished && isThirdParty ? <span className="text-sky-700"> *</span> : null}
+                Plan o edición{isPublished && isThirdParty ? <span className="text-blue-600"> *</span> : null}
               </label>
               <input
                 id={`${operation}-${record?.id ?? "new"}-plan`}
@@ -685,7 +687,7 @@ function DigitalProductForm({
                 type="checkbox"
                 checked={get("distribution_authorized") === true}
                 onChange={(event) => set("distribution_authorized", event.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0 accent-sky-700"
+                className="mt-1 h-4 w-4 shrink-0 accent-blue-600"
                 required={isPublished}
                 aria-invalid={Boolean(fieldError("distribution_authorized"))}
                 aria-describedby={fieldError("distribution_authorized") ? `${operation}-${record?.id ?? "new"}-authorization-error` : undefined}
@@ -722,9 +724,9 @@ function DigitalProductForm({
             sizes="(max-width: 640px) 100vw, 24rem"
           />
           <div className="flex flex-1 flex-col p-4">
-            <p className="text-xs font-semibold text-sky-700">{categoryName}</p>
+            <p className="text-xs font-semibold text-blue-600">{categoryName}</p>
             <h4 className="mt-2 line-clamp-2 min-h-12 break-words text-lg font-semibold text-slate-900">{previewTitle}</h4>
-            {isSubscription ? <p className="mt-1 text-sm text-sky-700">{textValue(get("brand"))}{textValue(get("plan_name")) ? ` · ${textValue(get("plan_name"))}` : ""} · {durationLabel}</p> : null}
+            {isSubscription ? <p className="mt-1 text-sm text-blue-600">{textValue(get("brand"))}{textValue(get("plan_name")) ? ` · ${textValue(get("plan_name"))}` : ""} · {durationLabel}</p> : null}
             <p className="mt-3 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-500">{textValue(get("short_description")) || "La descripción corta aparecerá aquí."}</p>
             <div className="mt-auto flex min-h-10 items-end gap-2 pt-4">
               {hasRealDiscount ? <span className="text-sm text-slate-500 line-through">{formatPrice(previousPrice)}</span> : null}
@@ -740,7 +742,7 @@ function DigitalProductForm({
         hidden
         className="rounded-xl border border-slate-200 bg-slate-50"
       >
-        <summary className="cursor-pointer list-none px-4 py-4 text-sm font-semibold text-sky-700 outline-none focus-visible:ring-2 focus-visible:ring-sky-600 sm:px-5">
+        <summary className="cursor-pointer list-none px-4 py-4 text-sm font-semibold text-blue-600 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-5">
           Opciones avanzadas
           <span className="ml-2 text-xs font-normal text-slate-500">Slug, entrega, autorización, oferta, existencias y condiciones</span>
         </summary>
@@ -885,7 +887,7 @@ function DigitalProductForm({
                   setHideFieldErrors(true);
                   setTaxBreakdownEnabled(event.target.checked);
                 }}
-                className="h-4 w-4 accent-sky-700"
+                className="h-4 w-4 accent-blue-600"
               />
               <span>{existingTaxBreakdown ? "Desglose tributario guardado" : "Configurar desglose tributario (opcional)"}</span>
             </label>
@@ -971,9 +973,7 @@ function DigitalProductAction({
       <button
         type="submit"
         disabled={pending}
-        className={operation === "deactivate"
-          ? "min-h-10 rounded-lg border border-amber-200 px-3 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
-          : "min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50"}
+        className="button-secondary"
       >
         {pending
           ? operation === "deactivate" ? "Desactivando…" : "Duplicando…"
@@ -1067,8 +1067,9 @@ function DigitalProductDeleteAction({ record }: { record: AdminRecord }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-10 rounded-lg border border-red-200 px-3 text-sm font-semibold text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+        className="button-danger"
       >
+        <Icon name="delete" />
         Eliminar
       </button>
       {open ? <DigitalProductDeleteDialog record={record} onClose={() => setOpen(false)} /> : null}
@@ -1121,21 +1122,11 @@ export default function DigitalServicesManager({
       </CreatePanel>
 
       <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">Productos</h2>
-            <p className="mt-1 text-sm text-slate-500">{filteredRecords.length} resultado(s); se muestran hasta 200 productos.</p>
-          </div>
-          <label className="w-full sm:max-w-xs">
-            <span className="sr-only">Buscar productos</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => { setQuery(event.target.value); setPage(0); }}
-              placeholder="Buscar producto o plan…"
-              className="field-control"
-            />
-          </label>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SearchField label="Buscar productos" value={query} onChange={(value) => { setQuery(value); setPage(0); }} />
+          <p className="text-sm tabular-nums text-slate-700" role="status">
+            {filteredRecords.length} {filteredRecords.length === 1 ? "registro" : "registros"}
+          </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-xs font-medium text-slate-500">
@@ -1160,7 +1151,7 @@ export default function DigitalServicesManager({
             </select>
           </label>
           <div className="flex items-end">
-            <Link href="/servicios-digitales" target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-sky-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
+            <Link href="/servicios-digitales" target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-blue-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               Vista previa de la tienda
             </Link>
           </div>
@@ -1171,11 +1162,9 @@ export default function DigitalServicesManager({
             {records.length === 0 ? "Aún no hay productos. Añade el primero." : "No hay productos que coincidan con estos filtros."}
           </p>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <RecordGrid>
             {visibleRecords.map((record) => {
               const fields = record.fields;
-              const imageUrl = textValue(fields.image_url);
-              const active = fields.status === "ACTIVE";
               const discounted =
                 typeof fields.previous_price === "string" &&
                 typeof fields.price === "string" &&
@@ -1184,43 +1173,37 @@ export default function DigitalServicesManager({
                 ? Math.round(((Number(fields.previous_price) - Number(fields.price)) / Number(fields.previous_price)) * 100)
                 : 0;
               return (
-                <article key={record.id} className="surface-card min-w-0 overflow-hidden">
-                  <div className="flex min-w-0 gap-4 p-4 sm:p-5">
-                    <ProductImage key={imageUrl} src={imageUrl} alt="" className="aspect-square w-24 shrink-0 overflow-hidden rounded-xl sm:w-28" sizes="7rem" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`inline-flex min-h-6 items-center rounded-full border px-2 text-[11px] font-semibold ${active ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
-                          {statusLabel(textValue(fields.status))}
-                        </span>
-                        <span className="text-xs text-slate-500">{availabilityLabel(textValue(fields.availability_status))}</span>
-                      </div>
-                      <h3 className="mt-2 line-clamp-2 break-words font-semibold text-slate-900">{record.title}</h3>
-                      <p className="mt-1 line-clamp-1 text-xs text-sky-700">{textValue(fields.category_name) || "Sin categoría"} · {typeLabel(textValue(fields.license_type))}</p>
-                      {textValue(fields.brand) || textValue(fields.plan_name) ? <p className="mt-1 line-clamp-1 text-xs text-slate-500">{[textValue(fields.brand), textValue(fields.plan_name)].filter(Boolean).join(" · ")}</p> : null}
-                      <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                        {discounted ? <span className="text-xs text-slate-500 line-through">{formatPrice(fields.previous_price)}</span> : null}
-                        <span className="font-semibold text-slate-900">{formatPrice(fields.price)}</span>
-                        {discounted ? <span className="rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-700">-{discount}%</span> : null}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 px-4 py-3 sm:px-5">
-                    <details id={`edit-digital-${record.id}`} className="group min-w-0 flex-1">
-                      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg bg-sky-700 px-3 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                        Editar
-                      </summary>
-                      <div className="mt-4 border-t border-slate-200 pt-4">
+                <RecordCard
+                  key={record.id}
+                  icon="digitalServices"
+                  image={textValue(fields.image_url)}
+                  title={record.title}
+                  status={textValue(fields.status)}
+                  statusLabel={statusLabel(textValue(fields.status))}
+                  footer={
+                    <>
+                      <EditPanel id={`edit-digital-${record.id}`}>
                         <DigitalProductForm categories={categories} record={record} operation="update" />
+                      </EditPanel>
+                      <div className="flex flex-wrap gap-2">
+                        <DigitalProductAction record={record} operation="duplicate" />
+                        {fields.status === "ACTIVE" ? <DigitalProductAction record={record} operation="deactivate" /> : null}
+                        <DigitalProductDeleteAction record={record} />
                       </div>
-                    </details>
-                    <DigitalProductAction record={record} operation="duplicate" />
-                    {active ? <DigitalProductAction record={record} operation="deactivate" /> : null}
-                    <DigitalProductDeleteAction record={record} />
-                  </div>
-                </article>
+                    </>
+                  }
+                >
+                  <p>{textValue(fields.category_name) || "Sin categoría"} · {typeLabel(textValue(fields.license_type))}</p>
+                  <p>{[textValue(fields.brand), textValue(fields.plan_name), availabilityLabel(textValue(fields.availability_status))].filter(Boolean).join(" · ")}</p>
+                  <p className="mt-1 flex flex-wrap items-baseline gap-2">
+                    <span className="font-semibold text-slate-900">{formatPrice(fields.price)}</span>
+                    {discounted ? <span className="text-xs text-slate-500 line-through">{formatPrice(fields.previous_price)}</span> : null}
+                    {discounted ? <span className="text-xs font-medium text-red-700">-{discount}%</span> : null}
+                  </p>
+                </RecordCard>
               );
             })}
-          </div>
+          </RecordGrid>
         )}
 
         {pageCount > 1 ? (

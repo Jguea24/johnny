@@ -1,0 +1,308 @@
+/*
+ * Every animation of the site. Movement on scroll uses `translate`, movement on
+ * hover uses `transform`, so one element can have both.
+ */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+
+@keyframes uncover {
+  from {
+    clip-path: inset(12% 12% 12% 12% round 1rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 1rem);
+  }
+}
+
+@keyframes parallax {
+  from {
+    translate: 0 -4%;
+  }
+  to {
+    translate: 0 4%;
+  }
+}
+
+/*
+ * Scroll. Browsers without scroll timelines show the content as it is.
+ * An ancestor with `overflow: hidden` breaks view(): use `overflow: clip`.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .reveal-left,
+    .reveal-right,
+    .reveal-image {
+      animation: rise var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 14rem;
+    }
+
+    .reveal-image {
+      animation-name: uncover;
+      animation-range: entry 0px entry 24rem;
+    }
+
+    /* Cards in the same row arrive one after another. */
+    .reveal:nth-child(3n + 2) {
+      animation-range: entry 2rem entry 17rem;
+    }
+
+    .reveal:nth-child(3n) {
+      animation-range: entry 4rem entry 20rem;
+    }
+
+    .parallax {
+      scale: 1.1;
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+
+    @media (min-width: 64rem) {
+      .reveal-left {
+        animation-name: from-left;
+      }
+
+      .reveal-right {
+        animation-name: from-right;
+      }
+    }
+  }
+}
+
+/* Carousel */
+.slide-text > * {
+  animation: rise 600ms var(--ease-out) both;
+}
+
+.slide-text > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.slide-text > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.slide-progress {
+  transform-origin: left;
+  animation: slide-progress linear both;
+}
+
+@keyframes slide-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Cards and images */
+.lift {
+  transition:
+    transform 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    border-color 300ms;
+}
+
+:is(.lift, .zoom) img {
+  transition: transform 500ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .lift:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 12px 28px rgb(11 27 51 / 0.1);
+    transform: translateY(-4px);
+  }
+
+  :is(.lift, .zoom):hover img {
+    transform: scale(1.04);
+  }
+
+  :is(.text-link, .lift):hover .arrow {
+    transform: translateX(4px);
+  }
+}
+
+.arrow {
+  transition: transform 200ms var(--ease-out);
+}
+
+/* Buttons */
+:is(.button-primary, .button-secondary, .button-edit, .button-danger) {
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms,
+    transform 150ms;
+}
+
+:is(.button-primary, .button-secondary, .button-edit, .button-danger):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button[aria-busy="true"]::before {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+  content: "";
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Menus, expandable panels and dialogs */
+.menu-panel {
+  transition:
+    opacity 180ms,
+    translate 180ms var(--ease-out),
+    display 180ms allow-discrete;
+}
+
+.menu-panel[hidden] {
+  opacity: 0;
+  translate: 0 -0.5rem;
+}
+
+details[open] > :not(summary) {
+  animation: rise 250ms var(--ease-out);
+}
+
+dialog,
+dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 200ms,
+    translate 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+dialog {
+  translate: 0 0.75rem;
+}
+
+dialog[open],
+dialog[open]::backdrop {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  .menu-panel:not([hidden]) {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+
+  dialog[open],
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+
+  dialog[open] {
+    translate: 0 0.75rem;
+  }
+}
+
+/* Loading */
+.skeleton {
+  border-radius: 0.75rem;
+  background: var(--background-color-slate-200);
+  animation: skeleton 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes skeleton {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Numbers count up to --to. */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.count-up {
+  --count: var(--to);
+  counter-reset: count var(--count);
+  animation: count-up 900ms var(--ease-out);
+}
+
+.count-up::after {
+  content: counter(count);
+}
+
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+}
+
+/* Between pages */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-out 120ms ease-in both;
+}
+
+::view-transition-new(.page) {
+  animation: rise 320ms var(--ease-out) 80ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The header stays still and on top while the page changes. */
+::view-transition-group(site-header) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+}

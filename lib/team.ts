@@ -23,17 +23,11 @@ export type PublicTeamMember = Pick<
   | "is_featured"
 >;
 
-export type PublicTeamResult =
+type PublicTeamResult =
   | { status: "ready"; founder: PublicTeamMember | null; collaborators: PublicTeamMember[] }
-  | {
-      status: "error";
-      errorKind: TeamLoadErrorKind;
-      founder: null;
-      collaborators: [];
-    }
-  | { status: "unconfigured"; founder: null; collaborators: [] };
+  | { status: "error" | "unconfigured"; founder: null; collaborators: [] };
 
-export type TeamLoadErrorKind =
+type TeamLoadErrorKind =
   | "table-not-found"
   | "schema-mismatch"
   | "permissions"
@@ -118,7 +112,7 @@ export async function getPublicTeam(): Promise<PublicTeamResult> {
     if (error) {
       const errorKind = classifyQueryError(error);
       logTeamLoadFailure(errorKind, error.code);
-      return { status: "error", errorKind, founder: null, collaborators: [] };
+      return { status: "error", founder: null, collaborators: [] };
     }
 
     const completeProfiles = (data ?? []).filter(
@@ -144,6 +138,6 @@ export async function getPublicTeam(): Promise<PublicTeamResult> {
   } catch (error) {
     const errorKind = classifyThrownError(error);
     logTeamLoadFailure(errorKind);
-    return { status: "error", errorKind, founder: null, collaborators: [] };
+    return { status: "error", founder: null, collaborators: [] };
   }
 }

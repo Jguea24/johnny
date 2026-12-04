@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSiteTexts } from "@/lib/site-settings";
 import Link from "next/link";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { appointmentStatusLabels, dayKey, formatDay, formatTimeRange } from "@/lib/appointments/schedule";
@@ -29,10 +30,11 @@ export default async function MisCitasPage() {
     { title: "Próximas", items: data.filter(isUpcoming).reverse() },
     { title: "Historial", items: data.filter((item) => !isUpcoming(item)) },
   ].filter((group) => group.items.length);
+  const texts = await getSiteTexts();
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-semibold text-slate-900">Mis citas</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{texts.appointments_title}</h1>
       {groups.length ? groups.map((group) => (
         <section key={group.title}>
           <h2 className="mb-3 font-medium text-slate-700">{group.title}</h2>
@@ -53,8 +55,8 @@ export default async function MisCitasPage() {
         </section>
       )) : (
         <section className="surface-card p-6">
-          <p className="mb-4 text-slate-700">Todavía no tienes citas</p>
-          <Link href="/citas/agendar" className="button-primary">Agendar una cita</Link>
+          <p className="mb-4 text-slate-700">{texts.appointments_empty}</p>
+          <Link href="/citas/agendar" className="button-primary">{texts.book}</Link>
         </section>
       )}
     </div>

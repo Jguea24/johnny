@@ -26,7 +26,7 @@ export default function ProfileForm({
       <div>
         <label
           htmlFor="full_name"
-          className="mb-2 block text-sm font-medium text-slate-200"
+          className="mb-2 block text-sm font-medium text-slate-700"
         >
           Nombre completo
         </label>
@@ -43,7 +43,7 @@ export default function ProfileForm({
       <div>
         <label
           htmlFor="phone"
-          className="mb-2 block text-sm font-medium text-slate-200"
+          className="mb-2 block text-sm font-medium text-slate-700"
         >
           Teléfono <span className="text-slate-500">(opcional)</span>
         </label>
@@ -60,7 +60,7 @@ export default function ProfileForm({
       <div>
         <label
           htmlFor="avatar_url"
-          className="mb-2 block text-sm font-medium text-slate-200"
+          className="mb-2 block text-sm font-medium text-slate-700"
         >
           URL de imagen de perfil <span className="text-slate-500">(opcional)</span>
         </label>
@@ -78,8 +78,8 @@ export default function ProfileForm({
         <p
           className={`rounded-xl border px-4 py-3 text-sm ${
             state.error
-              ? "border-rose-400/30 bg-rose-400/10 text-rose-200"
-              : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+              ? "border-rose-200 bg-rose-50 text-rose-800"
+              : "border-emerald-200 bg-emerald-50 text-emerald-800"
           }`}
           role={state.error ? "alert" : "status"}
           aria-live="polite"
@@ -89,6 +89,7 @@ export default function ProfileForm({
       ) : null}
       <button
         type="submit"
+        aria-busy={pending}
         disabled={pending}
         className="button-primary w-full sm:w-auto"
       >

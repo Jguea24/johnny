@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 import AdminShell from "@/components/admin/AdminShell";
 import { requireAdmin } from "@/lib/auth/identity";
-import "../workspace.css";
 
 export const instant = false;
 

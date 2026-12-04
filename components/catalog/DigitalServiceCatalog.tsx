@@ -1,16 +1,12 @@
 "use client";
 
+import { useTexts } from "@/components/texts/TextsProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import Icon from "@/components/ui/Icon";
+import { formatUsd } from "@/lib/price";
 import type { PublicCategory, PublicListing, PublicService } from "@/lib/portfolio";
-
-function formatUsd(price: number) {
-  return `USD ${price.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
 
 function durationLabel(service: PublicService) {
   if (service.duration_unit === "PERMANENT") return "Acceso permanente";
@@ -35,8 +31,8 @@ function CatalogImage({ service }: { service: PublicService }) {
   const [failed, setFailed] = useState(false);
   if (!service.image_url || failed) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-cyan-950 via-slate-900 to-indigo-950 text-5xl text-cyan-200">
-        <span aria-hidden="true">{service.icon || "◇"}</span>
+      <div className="flex h-full items-center justify-center text-blue-700">
+        <Icon name="digitalServices" className="size-12" />
       </div>
     );
   }
@@ -47,7 +43,7 @@ function CatalogImage({ service }: { service: PublicService }) {
       fill
       unoptimized
       sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
-      className="object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+      className="object-cover"
       onError={() => setFailed(true)}
     />
   );
@@ -60,6 +56,7 @@ function DigitalServiceCard({
   service: PublicService;
   categoryName?: string;
 }) {
+  const texts = useTexts();
   const detailHref = `/servicios/${encodeURIComponent(service.slug)}`;
   const outOfStock =
     service.stock_mode === "LIMITED" &&
@@ -82,18 +79,18 @@ function DigitalServiceCard({
   const isSubscription = service.license_type === "SUBSCRIPTION";
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111318] shadow-lg shadow-black/20 transition duration-200 hover:-translate-y-1 hover:border-cyan-300/35 motion-reduce:transform-none motion-reduce:transition-none">
+    <article className="surface-card reveal lift flex min-w-0 flex-col overflow-hidden">
       <Link
         href={detailHref}
-        className="relative block aspect-[16/10] overflow-hidden bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300"
+        className="relative block aspect-[16/10] overflow-hidden bg-slate-100"
         aria-label={`Ver detalles de ${service.title}`}
       >
         <CatalogImage service={service} />
         <span
-          className={`absolute left-3 top-3 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
+          className={`absolute left-3 top-3 rounded-full border px-3 py-1 text-xs font-medium ${
             unavailable
-              ? "border-amber-300/30 bg-slate-950/90 text-amber-100"
-              : "border-emerald-300/30 bg-slate-950/90 text-emerald-100"
+              ? "border-amber-200 bg-white text-amber-800"
+              : "border-emerald-200 bg-white text-emerald-800"
           }`}
         >
           {availabilityLabels[availability] ?? "Por confirmar"}
@@ -102,24 +99,24 @@ function DigitalServiceCard({
       <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
           {categoryName ? (
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cyan-300">
+            <p className="text-xs font-semibold text-blue-700">
               {categoryName}
             </p>
           ) : null}
-          {categoryName && service.brand ? <span aria-hidden="true" className="text-xs text-slate-600">·</span> : null}
+          {categoryName && service.brand ? <span aria-hidden="true" className="text-xs text-slate-500">·</span> : null}
           {service.brand ? (
-            <p className="line-clamp-1 text-xs font-medium text-slate-400">{service.brand}</p>
+            <p className="line-clamp-1 text-xs font-medium text-slate-600">{service.brand}</p>
           ) : null}
         </div>
-        <h2 className="mt-2 line-clamp-2 min-h-12 break-words text-lg font-bold leading-snug text-white">
+        <h2 className="mt-2 line-clamp-2 min-h-12 break-words text-lg font-semibold leading-snug text-ink">
           {service.title}
         </h2>
         {isSubscription ? (
-          <p className="mt-1 line-clamp-1 text-sm font-semibold text-cyan-100">
+          <p className="mt-1 line-clamp-1 text-sm font-semibold text-blue-700">
             {service.plan_name ? `${service.plan_name} · ` : ""}{durationLabel(service)}
           </p>
         ) : (
-          <p className="mt-1 line-clamp-1 text-sm font-medium text-cyan-100">
+          <p className="mt-1 line-clamp-1 text-sm font-medium text-blue-700">
             {service.license_type === "PERPETUAL_LICENSE"
               ? "Licencia de software"
               : service.license_type === "DOWNLOAD"
@@ -129,14 +126,14 @@ function DigitalServiceCard({
                   : "Servicio digital"}
           </p>
         )}
-        <p className="mt-3 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-400">
+        <p className="mt-3 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600">
           {service.short_description}
         </p>
         {service.included_features?.length ? (
-          <ul className="mt-3 space-y-1 text-sm text-slate-300">
+          <ul className="mt-3 space-y-1 text-sm text-slate-700">
             {service.included_features.slice(0, 2).map((feature, index) => (
               <li key={`${index}-${feature}`} className="flex min-w-0 gap-2">
-                <span aria-hidden="true" className="shrink-0 text-cyan-300">✓</span>
+                <span aria-hidden="true" className="shrink-0 text-blue-700">✓</span>
                 <span className="line-clamp-1 break-words">{feature}</span>
               </li>
             ))}
@@ -149,11 +146,11 @@ function DigitalServiceCard({
                 {formatUsd(previousPrice)}
               </span>
             ) : null}
-            <p className="text-xl font-extrabold text-white">
+            <p className="text-xl font-semibold text-ink">
               {price !== null ? formatUsd(price) : "Precio por confirmar"}
             </p>
             {discounted ? (
-              <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-xs font-bold text-rose-200">
+              <span className="rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-800">
                 -{discountPercent}%
               </span>
             ) : null}
@@ -162,23 +159,23 @@ function DigitalServiceCard({
             {unavailable ? (
               <Link
                 href={`${detailHref}#solicitar`}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-300/[0.06] px-4 text-center text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-300/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 text-center text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100"
               >
-                Consultar disponibilidad
+                {texts.digital_availability}
               </Link>
             ) : (
               <Link
                 href={`${detailHref}#pedido`}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-cyan-300 px-4 text-center text-sm font-bold text-slate-950 transition-colors hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-600 px-4 text-center text-sm font-semibold text-white transition-colors hover:bg-blue-700"
               >
-                Solicitar este plan
+                {texts.digital_order}
               </Link>
             )}
             <Link
               href={detailHref}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 px-4 text-center text-sm font-semibold text-slate-200 transition-colors hover:border-white/20 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 text-center text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50"
             >
-              Ver detalles y condiciones
+              {texts.digital_details}
             </Link>
           </div>
         </div>
@@ -214,17 +211,17 @@ export default function DigitalServiceCatalog({
   if (services.status !== "ready" || services.data.length === 0) {
     return (
       <section
-        className="rounded-2xl border border-white/10 bg-slate-900/60 px-6 py-14 text-center"
+        className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center"
         role={services.status === "error" ? "alert" : "status"}
       >
-        <h2 className="text-xl font-semibold text-white">
+        <h2 className="text-xl font-semibold text-ink">
           {services.status === "error"
             ? "No fue posible cargar los servicios digitales."
             : services.status === "unconfigured"
               ? "El catálogo digital no está configurado."
               : "Aún no hay servicios digitales publicados."}
         </h2>
-        <p className="mt-2 text-slate-400">
+        <p className="mt-2 text-slate-600">
           {services.status === "ready"
             ? "Las ofertas que publiques aparecerán aquí."
             : services.message ?? "Inténtalo de nuevo más tarde."}
@@ -237,14 +234,14 @@ export default function DigitalServiceCatalog({
     <div>
       <nav
         aria-label="Categorías de servicios digitales"
-        className="-mx-4 overflow-x-auto border-y border-white/10 bg-slate-950/80 px-4 sm:mx-0 sm:rounded-xl sm:border sm:px-2"
+        className="-mx-4 overflow-x-auto border-y border-slate-200 bg-white px-4 sm:mx-0 sm:rounded-xl sm:border sm:px-2"
       >
         <div className="flex min-w-max gap-1 py-2">
           <button
             type="button"
             aria-pressed={!categoryId}
             onClick={() => setCategoryId("")}
-            className={`min-h-11 rounded-lg px-4 text-xs font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${!categoryId ? "bg-cyan-300 text-slate-950" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+            className={`min-h-11 rounded-lg px-4 text-sm font-medium transition-colors ${!categoryId ? "bg-blue-600 text-white" : "text-slate-700 hover:bg-slate-100 hover:text-blue-900"}`}
           >
             Todos
           </button>
@@ -254,7 +251,7 @@ export default function DigitalServiceCatalog({
               type="button"
               aria-pressed={categoryId === category.id}
               onClick={() => setCategoryId(category.id)}
-              className={`min-h-11 rounded-lg px-4 text-xs font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${categoryId === category.id ? "bg-cyan-300 text-slate-950" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+              className={`min-h-11 rounded-lg px-4 text-sm font-medium transition-colors ${categoryId === category.id ? "bg-blue-600 text-white" : "text-slate-700 hover:bg-slate-100 hover:text-blue-900"}`}
             >
               {category.name}
             </button>
@@ -263,7 +260,7 @@ export default function DigitalServiceCatalog({
       </nav>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-400" aria-live="polite">
+        <p className="text-sm text-slate-600" aria-live="polite">
           {visibleServices.length} {visibleServices.length === 1 ? "producto disponible" : "productos disponibles"}
         </p>
         <label className="w-full sm:max-w-sm">
@@ -289,7 +286,7 @@ export default function DigitalServiceCatalog({
           ))}
         </div>
       ) : (
-        <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-slate-300" role="status">
+        <p className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center text-slate-700" role="status">
           No hay productos en esta categoría que coincidan con la búsqueda.
         </p>
       )}

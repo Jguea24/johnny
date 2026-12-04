@@ -87,9 +87,9 @@ export default function SlotPicker({
                 style={index === 0 ? { gridColumnStart: leadingDays + 1 } : undefined}
                 className={`h-11 rounded-lg tabular-nums transition-colors ${
                   selected
-                    ? "bg-sky-700 font-medium text-white"
+                    ? "bg-blue-600 font-medium text-white"
                     : count
-                      ? "bg-sky-50 font-medium text-sky-900 hover:bg-sky-100"
+                      ? "bg-blue-50 font-medium text-blue-800 hover:bg-blue-100"
                       : "text-slate-500"
                 }`}
               >
@@ -110,8 +110,8 @@ export default function SlotPicker({
               onClick={() => onChange(slot.id)}
               className={`h-11 rounded-lg border text-sm font-medium tabular-nums transition-colors ${
                 slot.id === value
-                  ? "border-sky-700 bg-sky-700 text-white"
-                  : "border-slate-300 bg-white text-slate-900 hover:border-sky-700 hover:text-sky-800"
+                  ? "border-blue-600 bg-blue-600 text-white"
+                  : "border-slate-300 bg-white text-slate-900 hover:border-blue-600 hover:text-blue-700"
               }`}
             >
               {formatTime(slot.starts_at, slot.time_zone)}

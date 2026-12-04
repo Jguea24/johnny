@@ -1,13 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
+import RecordCard, { EditPanel, RecordGrid } from "@/components/admin/RecordCard";
 import type { Database } from "@/types/database";
 import { updateDigitalOrderAction } from "@/lib/digital-orders/actions";
 
 type DigitalOrder = Database["public"]["Tables"]["digital_orders"]["Row"];
 
 const paymentLabels = {
-  PENDING: "Pago pendiente de verificar",
+  PENDING: "Pago pendiente",
   VERIFIED: "Pago verificado",
   REJECTED: "Pago rechazado",
   CANCELLED: "Cancelado",
@@ -23,29 +24,25 @@ function dateInputValue(value: string | null) {
   return value ? value.slice(0, 10) : "";
 }
 
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("es-EC", { dateStyle: "medium", timeZone: "America/Guayaquil" });
+}
+
 function DigitalOrderCard({ order }: { order: DigitalOrder }) {
   const [state, action, pending] = useActionState(updateDigitalOrderAction, {});
+  const duration = order.duration_unit === "PERMANENT"
+    ? "Permanente"
+    : `${order.duration_value} ${{ DAY: "día(s)", MONTH: "mes(es)", YEAR: "año(s)" }[order.duration_unit]}`;
 
   return (
-    <article className="surface-card p-5 sm:p-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold text-sky-700">Pedido {order.id.slice(0, 8).toUpperCase()}</p>
-          <h2 className="mt-2 text-lg font-semibold text-slate-900">{order.service_title} · {order.plan_name}</h2>
-          <p className="mt-1 text-sm text-slate-500">{order.brand}{order.family_name ? ` · ${order.family_name}` : ""} · {order.duration_unit === "PERMANENT" ? "Acceso permanente" : `${order.duration_value} ${order.duration_unit === "DAY" ? "día(s)" : order.duration_unit === "MONTH" ? "mes(es)" : "año(s)"}`}</p>
-          <p className="mt-2 text-sm text-slate-600">{order.customer_name} · {order.customer_email} · {order.customer_phone}</p>
-        </div>
-        <p className="text-xl font-semibold text-slate-900">USD {order.amount.toFixed(2)}</p>
-      </header>
-      <dl className="mt-4 grid gap-3 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-        <div><dt className="text-slate-500">Pago</dt><dd className="mt-1 text-slate-800">{paymentLabels[order.payment_status]}</dd></div>
-        <div><dt className="text-slate-500">Entrega</dt><dd className="mt-1 text-slate-800">{deliveryLabels[order.delivery_status]}</dd></div>
-        <div><dt className="text-slate-500">Creado</dt><dd className="mt-1 text-slate-800">{new Date(order.created_at).toLocaleString("es-EC", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guayaquil" })}</dd></div>
-        <div><dt className="text-slate-500">Fecha de expiración</dt><dd className="mt-1 text-slate-800">{order.expires_at ? new Date(order.expires_at).toLocaleDateString("es-EC", { dateStyle: "medium", timeZone: "America/Guayaquil" }) : "No aplica / pendiente"}</dd></div>
-      </dl>
-      <details className="mt-5 border-t border-slate-200 pt-4">
-        <summary className="cursor-pointer font-medium text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">Verificar pago y registrar entrega</summary>
-        <form action={action} className="mt-4 grid gap-4 sm:grid-cols-2">
+    <RecordCard
+      icon="digitalOrders"
+      title={`${order.service_title} · ${order.plan_name}`}
+      status={order.payment_status}
+      statusLabel={paymentLabels[order.payment_status]}
+      footer={
+        <EditPanel label="Pago y entrega">
+        <form action={action} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="order_id" value={order.id} />
           <label className="text-sm font-medium text-slate-800">Estado del pago
             <select name="payment_status" defaultValue={order.payment_status} className="field-control mt-1">
@@ -75,14 +72,32 @@ function DigitalOrderCard({ order }: { order: DigitalOrder }) {
           {state.error || state.success ? <p className={`rounded-lg border px-3 py-2 text-sm sm:col-span-2 ${state.error ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`} role={state.error ? "alert" : "status"} aria-live="polite">{state.error || state.success}</p> : null}
           <button type="submit" disabled={pending} className="button-primary sm:col-span-2">{pending ? "Guardando…" : "Guardar seguimiento del pedido"}</button>
         </form>
-      </details>
-    </article>
+        </EditPanel>
+      }
+    >
+      <p>{order.customer_name} · {order.customer_email} · {order.customer_phone}</p>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
+        {[
+          ["Total", `USD ${order.amount.toFixed(2)}`],
+          ["Duración", duration],
+          ["Entrega", deliveryLabels[order.delivery_status]],
+          ["Creado", formatDate(order.created_at)],
+          ["Expira", order.expires_at ? formatDate(order.expires_at) : "No aplica"],
+          ["Pedido", order.id.slice(0, 8).toUpperCase()],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-slate-500">{label}</dt>
+            <dd className="text-slate-900">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </RecordCard>
   );
 }
 
 export default function DigitalOrdersManager({ orders }: { orders: DigitalOrder[] }) {
   if (orders.length === 0) {
-    return <p className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-slate-600" role="status">Todavía no hay pedidos digitales.</p>;
+    return <p className="surface-card p-8 text-center text-sm text-slate-600" role="status">Todavía no hay pedidos digitales.</p>;
   }
-  return <section aria-label="Pedidos digitales" className="space-y-4">{orders.map((order) => <DigitalOrderCard key={order.id} order={order} />)}</section>;
+  return <RecordGrid>{orders.map((order) => <DigitalOrderCard key={order.id} order={order} />)}</RecordGrid>;
 }

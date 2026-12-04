@@ -46,7 +46,8 @@ estar libre en los demás. Las reglas están en
 en `supabase/tests/appointments_test.sql` (`supabase test db`).
 
 Con `RESEND_API_KEY` y `RESEND_FROM_EMAIL` se envía un correo al solicitar,
-confirmar o cancelar una cita.
+confirmar o cancelar una cita. Con `APPOINTMENTS_EMAIL` también se avisa a ese
+correo cuando un cliente pide una cita o cambia su horario.
 
 ## Base de datos
 

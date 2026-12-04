@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSiteTexts } from "@/lib/site-settings";
 import BookingForm from "@/components/appointments/BookingForm";
 import { WhatsAppLink } from "@/components/contact/WhatsAppButton";
 import { getAuthenticatedUserId } from "@/lib/auth/identity";
@@ -26,10 +27,11 @@ export default async function AgendarCitaPage() {
   const bookable = (services.data ?? []).filter((service) =>
     slots.data?.some((slot) => slot.service_id === service.id),
   );
+  const texts = await getSiteTexts();
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold text-slate-900">Agendar una cita</h1>
+      <h1 className="mb-6 text-2xl font-semibold text-slate-900">{texts.booking_title}</h1>
       {error ? (
         <p className="notice notice-error" role="alert">No se pudieron cargar los horarios. Inténtalo de nuevo en unos minutos.</p>
       ) : bookable.length ? (
@@ -44,8 +46,8 @@ export default async function AgendarCitaPage() {
         />
       ) : (
         <section className="surface-card p-6">
-          <p className="font-medium text-slate-900">No hay horarios libres en este momento</p>
-          <p className="mb-5 mt-1 text-sm text-slate-600">Escríbenos y coordinamos una hora contigo.</p>
+          <p className="font-medium text-slate-900">{texts.booking_empty_title}</p>
+          <p className="mb-5 mt-1 text-sm text-slate-600">{texts.booking_empty_text}</p>
           <WhatsAppLink className="button-primary" message="Hola Johnny, quiero agendar una cita." />
         </section>
       )}

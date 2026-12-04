@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import AdminPage, { AdminPageSkeleton } from "@/components/admin/AdminPage";
 import WeekCalendar from "@/components/admin/WeekCalendar";
+import Icon from "@/components/ui/Icon";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { addDays, dayKey, dayStart, formatDay } from "@/lib/appointments/schedule";
 import { requireAdmin } from "@/lib/auth/identity";
@@ -36,24 +37,36 @@ async function Dashboard() {
   ]);
   const failed = [pending, requests, messages, orders, services, users, week, recentRequests].some((result) => result.error);
   const metrics = [
-    { label: "Citas por confirmar", value: pending.count, href: "/admin/citas" },
-    { label: "Solicitudes pendientes", value: requests.count, href: "/admin/solicitudes" },
-    { label: "Mensajes nuevos", value: messages.count, href: "/admin/mensajes" },
-    { label: "Pagos por verificar", value: orders.count, href: "/admin/pedidos-digitales" },
-    { label: "Servicios activos", value: services.count, href: "/admin/servicios" },
-    { label: "Usuarios", value: users.count, href: "/admin/usuarios" },
-  ];
+    { label: "Citas por confirmar", value: pending.count, href: "/admin/citas", icon: "appointments" },
+    { label: "Solicitudes pendientes", value: requests.count, href: "/admin/solicitudes", icon: "requests" },
+    { label: "Mensajes nuevos", value: messages.count, href: "/admin/mensajes", icon: "messages" },
+    { label: "Pagos por verificar", value: orders.count, href: "/admin/pedidos-digitales", icon: "digitalOrders" },
+    { label: "Servicios activos", value: services.count, href: "/admin/servicios", icon: "services" },
+    { label: "Usuarios", value: users.count, href: "/admin/usuarios", icon: "users" },
+  ] as const;
 
   return (
     <AdminPage title={formatDay(today)}>
       <div className="space-y-6">
         {failed ? <p className="notice notice-error" role="alert">Algunos datos no se pudieron cargar.</p> : null}
-        <ul className="surface-card grid grid-cols-2 overflow-hidden sm:grid-cols-3 2xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {metrics.map((metric) => (
-            <li key={metric.label}>
-              <Link href={metric.href} className="block h-full p-4 transition-colors hover:bg-slate-50 sm:px-5">
-                <span className="block text-sm text-slate-600">{metric.label}</span>
-                <span className="mt-1 block text-2xl font-medium tabular-nums text-slate-900">{metric.value ?? "—"}</span>
+            <li key={metric.label} className="record-card lift">
+              <Link href={metric.href} className="flex h-full flex-col gap-3 p-4 transition-colors hover:bg-blue-50 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600">
+                  <Icon name={metric.icon} className="size-6" />
+                </span>
+                <span>
+                  <span className="block text-2xl font-semibold tabular-nums text-slate-950">
+                    {metric.value === null ? "—" : (
+                      <>
+                        <span className="sr-only">{metric.value}</span>
+                        <span aria-hidden="true" className="count-up" style={{ "--to": metric.value } as CSSProperties} />
+                      </>
+                    )}
+                  </span>
+                  <span className="block text-sm text-slate-600">{metric.label}</span>
+                </span>
               </Link>
             </li>
           ))}
@@ -62,7 +75,7 @@ async function Dashboard() {
         <section className="surface-card overflow-hidden" aria-labelledby="week">
           <div className="flex items-center justify-between gap-4 p-4 sm:px-5 md:border-b md:border-slate-200">
             <h2 id="week" className="text-lg font-semibold text-slate-900">Próximos 7 días</h2>
-            <Link href="/admin/citas" className="text-sm font-medium text-sky-700 hover:underline">Ver agenda</Link>
+            <Link href="/admin/citas" className="text-sm font-medium text-blue-600 hover:underline">Ver agenda</Link>
           </div>
           <WeekCalendar today={today} appointments={week.data ?? []} />
         </section>
@@ -70,7 +83,7 @@ async function Dashboard() {
         <section className="surface-card overflow-hidden" aria-labelledby="requests">
           <div className="flex items-center justify-between gap-4 border-b border-slate-200 p-4 sm:px-5">
             <h2 id="requests" className="text-lg font-semibold text-slate-900">Solicitudes recientes</h2>
-            <Link href="/admin/solicitudes" className="text-sm font-medium text-sky-700 hover:underline">Ver todas</Link>
+            <Link href="/admin/solicitudes" className="text-sm font-medium text-blue-600 hover:underline">Ver todas</Link>
           </div>
           {recentRequests.data?.length ? (
             <ul className="divide-y divide-slate-200">

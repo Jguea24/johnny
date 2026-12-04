@@ -32,11 +32,11 @@ function PublishForm({ serviceId, today }: { serviceId: string; today: string })
       <h2 className="text-lg font-semibold text-slate-900">Publicar horas</h2>
       <input type="hidden" name="service_id" value={serviceId} />
       <div className="grid grid-cols-2 gap-3">
-        <label className="text-sm font-medium text-slate-800">
+        <label className="text-sm font-medium text-slate-800 max-sm:col-span-2">
           Desde
           <input name="start_date" type="date" required min={today} defaultValue={today} className="field-control mt-1.5 font-normal" />
         </label>
-        <label className="text-sm font-medium text-slate-800">
+        <label className="text-sm font-medium text-slate-800 max-sm:col-span-2">
           Hasta
           <input name="end_date" type="date" required min={today} className="field-control mt-1.5 font-normal" />
         </label>
@@ -55,7 +55,7 @@ function PublishForm({ serviceId, today }: { serviceId: string; today: string })
           {weekdays.map(({ value, label }) => (
             <label
               key={value}
-              className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 text-sm text-slate-700 has-checked:border-sky-700 has-checked:bg-sky-50 has-checked:font-medium has-checked:text-sky-800 has-focus-visible:outline-2 has-focus-visible:outline-sky-600"
+              className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 text-sm text-slate-700 has-checked:border-blue-600 has-checked:bg-blue-50 has-checked:font-medium has-checked:text-blue-700 has-focus-visible:outline-2 has-focus-visible:outline-blue-500"
             >
               <input type="checkbox" name="weekday" value={value} defaultChecked={value !== 0} className="sr-only" />
               {label}
@@ -64,7 +64,7 @@ function PublishForm({ serviceId, today }: { serviceId: string; today: string })
         </div>
       </fieldset>
       <label className="flex items-start gap-2.5 text-sm leading-6 text-slate-700">
-        <input type="checkbox" name="pause_outside_range" className="mt-1 size-4 accent-sky-700" />
+        <input type="checkbox" name="pause_outside_range" className="mt-1 size-4 accent-blue-600" />
         Pausar las horas de este servicio fuera de estas fechas
       </label>
       {state.error ? <p className="notice notice-error" role="alert">{state.error}</p> : null}
@@ -77,9 +77,9 @@ function PublishForm({ serviceId, today }: { serviceId: string; today: string })
 }
 
 function slotAppearance(slot: Slot) {
-  if (slot.booked) return { label: "Reservada", className: "border-sky-700 bg-sky-700 text-white" };
-  if (slot.active) return { label: "Libre", className: "border-slate-300 bg-white text-slate-700 hover:border-sky-700" };
-  return { label: "Pausada", className: "border-dashed border-slate-400 bg-slate-50 text-slate-600 hover:border-sky-700" };
+  if (slot.booked) return { label: "Reservada", className: "border-blue-600 bg-blue-600 text-white" };
+  if (slot.active) return { label: "Libre", className: "border-slate-300 bg-white text-slate-700 hover:border-blue-600" };
+  return { label: "Pausada", className: "border-dashed border-slate-400 bg-slate-50 text-slate-600 hover:border-blue-600" };
 }
 
 export default function AvailabilityManager({

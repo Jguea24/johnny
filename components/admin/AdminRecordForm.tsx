@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Fragment, useActionState, useEffect, useRef, useState } from "react";
 import { fieldGroups, type AdminSection, type Field } from "@/components/admin/record-fields";
+import Icon from "@/components/ui/Icon";
 import { adminMutationAction, type AdminActionState } from "@/lib/admin/actions";
 import { parseYouTubeLink, safeHttpUrl } from "@/lib/portfolio-links";
 
@@ -86,7 +87,6 @@ export default function AdminRecordForm({
             event.preventDefault();
           }
         }}
-        className="mt-3"
       >
         <input type="hidden" name="section" value={section} />
         <input type="hidden" name="operation" value="delete" />
@@ -98,8 +98,9 @@ export default function AdminRecordForm({
           type="submit"
           disabled={pending}
           aria-label={section === "solicitudes" ? `Eliminar solicitud de ${title ?? "esta persona"}` : undefined}
-          className="min-h-10 rounded-lg border border-red-200 px-3 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-60"
+          className="button-danger"
         >
+          <Icon name="delete" />
           {pending ? "Eliminando…" : "Eliminar"}
         </button>
         {state.error || state.success ? (
@@ -136,7 +137,7 @@ export default function AdminRecordForm({
         return (
           <Fragment key={item.name}>
           {group && group !== previousGroup ? (
-            <h3 className="mt-2 border-b border-slate-200 pb-2 text-sm font-semibold text-sky-700 md:col-span-2">
+            <h3 className="mt-2 border-b border-slate-200 pb-2 text-sm font-semibold text-blue-600 md:col-span-2">
               {group}
             </h3>
           ) : null}
@@ -146,7 +147,7 @@ export default function AdminRecordForm({
             {item.kind !== "checkbox" ? (
               <div className="mb-1.5 flex min-h-5 items-center justify-between gap-3">
                 <label htmlFor={id} className="text-sm font-medium text-slate-800">
-                  {item.label}{item.required ? <span className="ml-1 text-sky-700" aria-hidden="true">*</span> : null}
+                  {item.label}{item.required ? <span className="ml-1 text-blue-600" aria-hidden="true">*</span> : null}
                 </label>
                 {!item.required ? <span className="text-xs text-slate-500">Opcional</span> : null}
               </div>
@@ -196,7 +197,7 @@ export default function AdminRecordForm({
                 <p id={`${id}-help`} className="mt-1 text-xs leading-5 text-slate-500">
                   JPEG, PNG, WebP o AVIF; máximo 8 MB. {operation === "update" && storedImageUrl ? "Deja este campo vacío para conservar la imagen actual." : ""}
                 </p>
-                {selectedImage ? <p className="mt-1 break-all text-xs text-sky-700">Imagen seleccionada: {selectedImage.name}</p> : null}
+                {selectedImage ? <p className="mt-1 break-all text-xs text-blue-600">Imagen seleccionada: {selectedImage.name}</p> : null}
               </>
             ) : item.kind === "checkbox" ? (
               <label htmlFor={id} className="flex min-h-11 items-center gap-3 text-sm text-slate-800">
@@ -206,9 +207,9 @@ export default function AdminRecordForm({
                   type="checkbox"
                   checked={value === true}
                   onChange={(event) => setFormValues((current) => ({ ...current, [item.name]: event.target.checked }))}
-                  className="h-4 w-4 accent-sky-700"
+                  className="h-4 w-4 accent-blue-600"
                 />
-                <span>{item.label}{item.required ? <span className="ml-1 text-sky-700" aria-hidden="true">*</span> : null}</span>
+                <span>{item.label}{item.required ? <span className="ml-1 text-blue-600" aria-hidden="true">*</span> : null}</span>
               </label>
             ) : (
               <input
@@ -239,7 +240,7 @@ export default function AdminRecordForm({
               {previewImageUrl && !imagePreviewFailed ? (
                 <Image src={previewImageUrl} alt="Vista previa de imagen principal" fill unoptimized sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" onError={() => setImagePreviewFailed(true)} />
               ) : (
-                <div className="flex h-full items-center justify-center px-4 text-center text-sm text-slate-500">{previewImageUrl ? "No se pudo cargar la imagen." : "Selecciona una imagen para ver la vista previa."}</div>
+                <div className="flex h-full items-center justify-center px-4 text-center text-sm text-slate-600">{previewImageUrl ? "No se pudo cargar la imagen." : "Selecciona una imagen para ver la vista previa."}</div>
               )}
             </div>
           </div>
@@ -249,7 +250,7 @@ export default function AdminRecordForm({
               {youtubePreview?.thumbnailUrl ? (
                 <Image src={youtubePreview.thumbnailUrl} alt="Miniatura del video de YouTube" fill unoptimized sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
               ) : (
-                <p className="px-4 text-center text-sm text-slate-500">
+                <p className="px-4 text-center text-sm text-slate-600">
                   {youtubePreview ? "Es una playlist; no se puede asegurar una miniatura de la lista completa." : "Una URL válida de video o playlist aparecerá aquí."}
                 </p>
               )}

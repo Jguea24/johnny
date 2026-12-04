@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import AdminMobileMenu from "@/components/admin/AdminMobileMenu";
 import AdminNavigation from "@/components/admin/AdminNavigation";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 import { signOutAction } from "@/lib/auth/actions";
 
 export default function AdminShell({
@@ -34,13 +35,17 @@ export default function AdminShell({
 
   return (
     <div className="workspace lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-screen flex-col gap-6 overflow-y-auto border-r border-slate-200 bg-white p-3 lg:flex">
-        <Link href="/admin" className="px-3 pt-3 text-lg font-semibold text-slate-900">Johnny</Link>
+      <aside className="sticky top-0 hidden h-screen flex-col gap-4 overflow-y-auto border-r border-slate-200 bg-white p-3 lg:flex">
+        <div className="flex items-center justify-between pl-3">
+          <Link href="/admin" className="text-lg font-semibold text-slate-900">Johnny</Link>
+          <ThemeToggle />
+        </div>
         <div className="flex-1"><AdminNavigation /></div>
         {account}
       </aside>
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
-        <Link href="/admin" className="text-lg font-semibold text-slate-900">Johnny</Link>
+      <header className="sticky top-0 z-40 flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
+        <Link href="/admin" className="mr-auto text-lg font-semibold text-slate-900">Johnny</Link>
+        <ThemeToggle />
         <AdminMobileMenu>
           <AdminNavigation />
           <div className="mt-4">{account}</div>

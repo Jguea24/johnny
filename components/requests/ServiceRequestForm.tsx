@@ -24,12 +24,12 @@ export default function ServiceRequestForm({
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="service_id" value={serviceId} />
-      <p className="text-sm text-slate-400">
-        Solicitud para <span className="font-medium text-white">{serviceTitle}</span>
+      <p className="text-sm text-slate-600">
+        Solicitud para <span className="font-medium text-ink">{serviceTitle}</span>
       </p>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="request-name" className="mb-2 block text-sm font-medium text-slate-200">
+          <label htmlFor="request-name" className="mb-2 block text-sm font-medium text-slate-700">
             Nombre completo *
           </label>
           <input
@@ -43,7 +43,7 @@ export default function ServiceRequestForm({
           />
         </div>
         <div>
-          <label htmlFor="request-email" className="mb-2 block text-sm font-medium text-slate-200">
+          <label htmlFor="request-email" className="mb-2 block text-sm font-medium text-slate-700">
             Correo electrónico *
           </label>
           <input
@@ -59,7 +59,7 @@ export default function ServiceRequestForm({
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="request-phone" className="mb-2 block text-sm font-medium text-slate-200">
+          <label htmlFor="request-phone" className="mb-2 block text-sm font-medium text-slate-700">
             Teléfono
           </label>
           <input
@@ -72,7 +72,7 @@ export default function ServiceRequestForm({
           />
         </div>
         <div>
-          <label htmlFor="request-company" className="mb-2 block text-sm font-medium text-slate-200">
+          <label htmlFor="request-company" className="mb-2 block text-sm font-medium text-slate-700">
             Empresa
           </label>
           <input
@@ -85,7 +85,7 @@ export default function ServiceRequestForm({
         </div>
       </div>
       <div>
-        <label htmlFor="request-description" className="mb-2 block text-sm font-medium text-slate-200">
+        <label htmlFor="request-description" className="mb-2 block text-sm font-medium text-slate-700">
           Describe lo que necesitas *
         </label>
         <textarea
@@ -99,7 +99,7 @@ export default function ServiceRequestForm({
         />
       </div>
       <div>
-        <label htmlFor="request-budget" className="mb-2 block text-sm font-medium text-slate-200">
+        <label htmlFor="request-budget" className="mb-2 block text-sm font-medium text-slate-700">
           Presupuesto aproximado <span className="text-slate-500">(opcional)</span>
         </label>
         <input
@@ -116,8 +116,8 @@ export default function ServiceRequestForm({
         <p
           className={`rounded-xl border px-4 py-3 text-sm ${
             state.error
-              ? "border-rose-400/30 bg-rose-400/10 text-rose-200"
-              : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+              ? "border-rose-200 bg-rose-50 text-rose-800"
+              : "border-emerald-200 bg-emerald-50 text-emerald-800"
           }`}
           role={state.error ? "alert" : "status"}
           aria-live="polite"
@@ -138,6 +138,7 @@ export default function ServiceRequestForm({
       ) : null}
       <button
         type="submit"
+        aria-busy={pending}
         disabled={pending}
         className="button-primary w-full sm:w-auto"
       >

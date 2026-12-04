@@ -14,7 +14,7 @@ export default function TabLinks({ label, items }: { label: string; items: { hre
           href={item.href}
           aria-current={pathname === item.href ? "page" : undefined}
           className={`flex h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors ${
-            pathname === item.href ? "bg-sky-50 text-sky-800" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            pathname === item.href ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
           {item.label}

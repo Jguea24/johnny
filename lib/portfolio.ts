@@ -71,7 +71,7 @@ export type PublicProject = PublicProjectFields & {
 
 export type PublicTestimonial = Pick<
   TestimonialRow,
-  "id" | "name" | "position" | "company" | "comment" | "photo_url"
+  "id" | "name" | "position" | "company" | "comment" | "photo_url" | "rating"
 >;
 
 export type PublicCategory = Pick<CategoryRow, "id" | "name" | "type">;
@@ -334,7 +334,7 @@ export async function getPublicTestimonials(): Promise<
   return loadListing(
     supabase
       .from("testimonials")
-      .select("id,name,position,company,comment,photo_url")
+      .select("id,name,position,company,comment,photo_url,rating")
       .eq("status", "ACTIVE")
       .order("created_at", { ascending: false }),
     "testimonials",

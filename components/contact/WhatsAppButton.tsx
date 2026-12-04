@@ -2,13 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTexts } from "@/components/texts/TextsProvider";
 
-const whatsappPhone = "593989894314";
-const defaultWhatsAppMessage =
-  "Hola Johnny, estoy interesado en tus servicios tecnológicos.";
-
-function getWhatsAppUrl(message: string, pageUrl?: string) {
-  const phone = whatsappPhone.replace(/\D/g, "");
+function getWhatsAppUrl(number: string, message: string, pageUrl?: string) {
+  const phone = number.replace(/\D/g, "");
   if (phone.length < 8 || phone.length > 15) return null;
   const text = pageUrl ? `${message}\n${pageUrl}` : message;
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
@@ -29,16 +26,18 @@ function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) {
 
 export function WhatsAppLink({
   className,
-  message = defaultWhatsAppMessage,
+  message,
   pagePath,
-  label = "Escríbeme por WhatsApp",
+  label,
 }: {
   className: string;
   message?: string;
   pagePath?: string;
   label?: string;
 }) {
-  const href = getWhatsAppUrl(message);
+  const texts = useTexts();
+  const text = message ?? texts.whatsapp_message;
+  const href = getWhatsAppUrl(texts.whatsapp_phone, text);
   if (!href) {
     return (
       <span className={className} role="status">
@@ -57,17 +56,18 @@ export function WhatsAppLink({
         if (!pagePath) return;
         event.preventDefault();
         const pageUrl = new URL(pagePath, window.location.origin).toString();
-        const destination = getWhatsAppUrl(message, pageUrl);
+        const destination = getWhatsAppUrl(texts.whatsapp_phone, text, pageUrl);
         if (destination) window.open(destination, "_blank", "noopener,noreferrer");
       }}
     >
       <WhatsAppIcon />
-      <span>{label}</span>
+      <span>{label ?? texts.whatsapp_write}</span>
     </a>
   );
 }
 
 export default function WhatsAppButton() {
+  const texts = useTexts();
   const pathname = usePathname();
   const [obstructingSectionVisible, setObstructingSectionVisible] =
     useState(true);
@@ -120,7 +120,7 @@ export default function WhatsAppButton() {
 
   if (isPrivateRoute || obstructingSectionVisible) return null;
 
-  const whatsappUrl = getWhatsAppUrl(defaultWhatsAppMessage);
+  const whatsappUrl = getWhatsAppUrl(texts.whatsapp_phone, texts.whatsapp_message);
   if (!whatsappUrl) return null;
 
   return (
@@ -128,14 +128,10 @@ export default function WhatsAppButton() {
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="¿Hablamos por WhatsApp? Se abre en una pestaña nueva."
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-3 text-white shadow-lg shadow-black/30 transition-colors hover:bg-[#1ebe5d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none sm:px-4"
+      aria-label={texts.whatsapp_write}
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 inline-flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-colors hover:bg-[#1ebe5d]"
     >
       <WhatsAppIcon />
-      <span className="hidden text-sm font-semibold sm:inline">
-        ¿Hablamos por WhatsApp?
-      </span>
-      <span className="sr-only sm:hidden">¿Hablamos por WhatsApp?</span>
     </a>
   );
 }

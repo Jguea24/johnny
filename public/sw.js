@@ -1,4 +1,4 @@
-const CACHE_NAME = "johnny-pwa-static-v1";
+const CACHE_NAME = "johnny-pwa-static-v2";
 const STATIC_ASSET_LIMIT = 80;
 const PRECACHE_URLS = [
   "/offline.html",

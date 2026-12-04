@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { getSiteTexts } from "@/lib/site-settings";
 
-export default function AuthCard({
+export default async function AuthCard({
   eyebrow,
   title,
   description,
@@ -12,24 +13,26 @@ export default function AuthCard({
   description: string;
   children: ReactNode;
 }) {
+  const texts = await getSiteTexts();
+
   return (
     <main className="auth-page">
       <div className="auth-layout">
-        <section className="auth-brand" aria-label="Johnny Grefa Asesoría Tecnológica">
+        <section className="auth-brand" aria-label={`Johnny Grefa ${texts.auth_tagline}`}>
           <Link href="/" className="auth-logo">
             <span className="auth-logo-mark" aria-hidden="true">JG</span>
-            <span className="auth-logo-copy"><strong>Johnny <em>Grefa</em></strong><small>Asesoría Tecnológica</small></span>
+            <span className="auth-logo-copy"><strong>Johnny <em>Grefa</em></strong><small>{texts.auth_tagline}</small></span>
           </Link>
           <div className="auth-brand-message">
-            <p className="auth-brand-kicker">ASESORÍA Y FORMACIÓN</p>
-            <h2>Tecnología útil para tus ideas y proyectos.</h2>
+            <p className="auth-brand-kicker">{texts.auth_label}</p>
+            <h2>{texts.auth_title}</h2>
             <div className="auth-services" aria-label="Áreas de servicio">
-              <span>Desarrollo de software</span>
-              <span>Datos y geotecnologías</span>
-              <span>Cursos y capacitación</span>
+              <span>{texts.auth_area1}</span>
+              <span>{texts.auth_area2}</span>
+              <span>{texts.auth_area3}</span>
             </div>
           </div>
-          <p className="auth-brand-footer">Johnny Grefa <span>·</span> Asesoría Tecnológica</p>
+          <p className="auth-brand-footer">Johnny Grefa <span>·</span> {texts.auth_tagline}</p>
         </section>
 
         <section className="auth-panel" aria-labelledby="auth-title">
@@ -42,7 +45,7 @@ export default function AuthCard({
             <p>{description}</p>
           </div>
           {children}
-          <p className="auth-access-note">Acceso seguro para clientes y administración</p>
+          <p className="auth-access-note">{texts.auth_note}</p>
         </section>
       </div>
     </main>

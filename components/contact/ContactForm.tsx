@@ -16,7 +16,7 @@ type TurnstileApi = {
     container: HTMLElement,
     options: {
       sitekey: string;
-      theme: "dark";
+      theme: "light";
       callback?: (token: string) => void;
       "expired-callback"?: () => void;
     },
@@ -50,7 +50,7 @@ export default function ContactForm({
     }
     widgetId.current = window.turnstile.render(captchaContainer.current, {
       sitekey: turnstileSiteKey,
-      theme: "dark",
+      theme: "light",
     });
   }
 
@@ -73,7 +73,7 @@ export default function ContactForm({
       ) : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-slate-200">
+          <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-slate-700">
             Nombre <span aria-hidden="true">*</span>
           </label>
           <input
@@ -87,7 +87,7 @@ export default function ContactForm({
           />
         </div>
         <div>
-          <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-slate-200">
+          <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-slate-700">
             Correo electrónico <span aria-hidden="true">*</span>
           </label>
           <input
@@ -103,7 +103,7 @@ export default function ContactForm({
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-phone" className="mb-2 block text-sm font-medium text-slate-200">
+          <label htmlFor="contact-phone" className="mb-2 block text-sm font-medium text-slate-700">
             Teléfono <span className="text-slate-500">(opcional)</span>
           </label>
           <input
@@ -116,7 +116,7 @@ export default function ContactForm({
           />
         </div>
         <div>
-          <label htmlFor="contact-subject" className="mb-2 block text-sm font-medium text-slate-200">
+          <label htmlFor="contact-subject" className="mb-2 block text-sm font-medium text-slate-700">
             Asunto <span aria-hidden="true">*</span>
           </label>
           <input
@@ -130,7 +130,7 @@ export default function ContactForm({
         </div>
       </div>
       <div>
-        <label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-slate-200">
+        <label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-slate-700">
           Mensaje <span aria-hidden="true">*</span>
         </label>
         <textarea
@@ -160,8 +160,8 @@ export default function ContactForm({
         <p
           className={`rounded-xl border px-4 py-3 text-sm ${
             state.error
-              ? "border-rose-400/30 bg-rose-400/10 text-rose-200"
-              : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+              ? "border-rose-200 bg-rose-50 text-rose-800"
+              : "border-emerald-200 bg-emerald-50 text-emerald-800"
           }`}
           role={state.error ? "alert" : "status"}
           aria-live="polite"
@@ -171,6 +171,7 @@ export default function ContactForm({
       ) : null}
       <button
         type="submit"
+        aria-busy={pending}
         disabled={pending || !enabled}
         className="button-primary w-full sm:w-auto"
       >

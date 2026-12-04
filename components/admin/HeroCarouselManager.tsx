@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import CreatePanel from "@/components/admin/CreatePanel";
+import RecordCard, { EditPanel, RecordGrid } from "@/components/admin/RecordCard";
+import Icon from "@/components/ui/Icon";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import {
@@ -44,8 +46,6 @@ const blankDraft: SlideDraft = {
 
 const fieldClass = "field-control";
 const labelClass = "mb-1.5 block text-xs font-medium text-slate-600";
-const buttonClass =
-  "button-secondary min-h-11 rounded-lg px-3 disabled:opacity-50";
 
 function ResultMessage({ state }: { state: HeroActionState }) {
   if (!state.error && !state.success && !state.warning) return null;
@@ -190,7 +190,7 @@ function SlideEditor({
       ) : null}
       <div className="grid content-start gap-4 sm:grid-cols-2">
         <div className="border-b border-slate-200 pb-2 sm:col-span-2">
-          <h3 className="text-sm font-semibold text-sky-700">Contenido de la diapositiva</h3>
+          <h3 className="text-sm font-semibold text-blue-600">Contenido de la diapositiva</h3>
           <p className="mt-1 text-xs text-slate-500">Define el título y el mensaje que verá la persona visitante.</p>
         </div>
         <div className="sm:col-span-2">
@@ -228,7 +228,7 @@ function SlideEditor({
           />
         </div>
         <div className="border-b border-slate-200 pb-2 sm:col-span-2">
-          <h3 className="text-sm font-semibold text-sky-700">Medio y accesibilidad</h3>
+          <h3 className="text-sm font-semibold text-blue-600">Medio y accesibilidad</h3>
         </div>
         <div>
           <label
@@ -275,7 +275,7 @@ function SlideEditor({
             onChange={(event) =>
               selectMediaFile(event.currentTarget.files?.[0] ?? null)
             }
-            className="block min-h-11 w-full rounded-lg border border-slate-200 bg-slate-100 px-2 py-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-sky-700 file:px-3 file:py-2 file:font-semibold file:text-white"
+            className="block min-h-11 w-full rounded-lg border border-slate-200 bg-slate-100 px-2 py-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:font-semibold file:text-white"
           />
           <p className="mt-1 text-xs leading-5 text-slate-500">
             Imagen hasta 8 MB; video hasta 30 MB. JPEG, PNG, WebP, AVIF, MP4 o
@@ -322,7 +322,7 @@ function SlideEditor({
                 onChange={(event) =>
                   selectPosterFile(event.currentTarget.files?.[0] ?? null)
                 }
-                className="block min-h-11 w-full rounded-lg border border-slate-200 bg-slate-100 px-2 py-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-sky-700 file:px-3 file:py-2 file:font-semibold file:text-white"
+                className="block min-h-11 w-full rounded-lg border border-slate-200 bg-slate-100 px-2 py-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:font-semibold file:text-white"
               />
             </div>
             {slide?.poster_path ? (
@@ -332,7 +332,7 @@ function SlideEditor({
                   name="clear_poster"
                   checked={clearPoster}
                   onChange={(event) => setClearPoster(event.target.checked)}
-                  className="h-4 w-4 accent-sky-700"
+                  className="h-4 w-4 accent-blue-600"
                 />
                 Eliminar la portada actual
               </label>
@@ -340,7 +340,7 @@ function SlideEditor({
           </div>
         ) : null}
         <div className="border-b border-slate-200 pb-2 sm:col-span-2">
-          <h3 className="text-sm font-semibold text-sky-700">Botón y orden</h3>
+          <h3 className="text-sm font-semibold text-blue-600">Botón y orden</h3>
         </div>
         <div>
           <label
@@ -405,7 +405,7 @@ function SlideEditor({
             name="is_active"
             checked={draft.is_active}
             onChange={(event) => updateDraft("is_active", event.target.checked)}
-            className="h-4 w-4 accent-sky-700"
+            className="h-4 w-4 accent-blue-600"
           />
           Publicar esta diapositiva
         </label>
@@ -423,7 +423,7 @@ function SlideEditor({
           alt={draft.alt_text}
         />
         <div className="rounded-xl border border-slate-200 bg-slate-100 p-4">
-          <p className="text-xs font-semibold text-sky-700">
+          <p className="text-xs font-semibold text-blue-600">
             {draft.is_active ? "Publicado" : "Borrador"}
           </p>
           <h3 className="mt-2 text-lg font-semibold text-slate-900">
@@ -433,7 +433,7 @@ function SlideEditor({
             {draft.description || "La descripción aparecerá aquí."}
           </p>
           {draft.cta_text ? (
-            <span className="mt-4 inline-flex min-h-10 items-center rounded-full bg-sky-700 px-4 text-sm font-semibold text-white">
+            <span className="mt-4 inline-flex min-h-10 items-center rounded-full bg-blue-600 px-4 text-sm font-semibold text-white">
               {draft.cta_text}
             </span>
           ) : null}
@@ -445,7 +445,7 @@ function SlideEditor({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-700 px-5 text-sm font-semibold text-white transition hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60"
         >
           {pending
             ? "Guardando…"
@@ -493,9 +493,9 @@ function SlideActions({
               type="submit"
               disabled={orderPending}
               aria-label={`${direction === "up" ? "Subir" : "Bajar"} ${slide.title}`}
-              className={buttonClass}
+              className="button-secondary"
             >
-              {direction === "up" ? "↑ Subir" : "↓ Bajar"}
+              {direction === "up" ? "Subir" : "Bajar"}
             </button>
           </form>
         ))}
@@ -515,8 +515,9 @@ function SlideActions({
           <button
             type="submit"
             disabled={deletePending}
-            className="inline-flex min-h-10 items-center justify-center rounded-lg border border-red-200 px-3 text-sm font-medium text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50"
+            className="button-danger"
           >
+            <Icon name="delete" />
             {deletePending ? "Eliminando…" : "Eliminar"}
           </button>
         </form>
@@ -580,7 +581,7 @@ function CarouselSettingsForm({
             type="checkbox"
             name="autoplay_enabled"
             defaultChecked={settings.autoplay_enabled}
-            className="h-4 w-4 accent-sky-700"
+            className="h-4 w-4 accent-blue-600"
           />
           Activar reproducción automática
         </label>
@@ -589,7 +590,7 @@ function CarouselSettingsForm({
             type="checkbox"
             name="show_arrows"
             defaultChecked={settings.show_arrows}
-            className="h-4 w-4 accent-sky-700"
+            className="h-4 w-4 accent-blue-600"
           />
           Mostrar flechas
         </label>
@@ -598,7 +599,7 @@ function CarouselSettingsForm({
             type="checkbox"
             name="show_indicators"
             defaultChecked={settings.show_indicators}
-            className="h-4 w-4 accent-sky-700"
+            className="h-4 w-4 accent-blue-600"
           />
           Mostrar indicadores
         </label>
@@ -606,7 +607,7 @@ function CarouselSettingsForm({
       <div className="space-y-3 border-t border-slate-200 pt-4 sm:col-span-2">
         <h3 className="text-sm font-semibold text-slate-600">Acciones</h3>
         <ResultMessage state={state} />
-        <button type="submit" disabled={pending} className={buttonClass}>
+        <button type="submit" disabled={pending} className="button-secondary">
           {pending ? "Guardando…" : "Guardar configuración"}
         </button>
       </div>
@@ -631,7 +632,7 @@ export default function HeroCarouselManager({
     [router],
   );
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <CarouselSettingsForm
         key={JSON.stringify(settings)}
         settings={settings}
@@ -647,102 +648,34 @@ export default function HeroCarouselManager({
         />
       </CreatePanel>
 
-      <section>
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900">
-              Diapositivas existentes
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {slides.length} diapositiva(s), ordenadas como se mostrarán.
-            </p>
-          </div>
-        </div>
-        {slides.length === 0 ? (
-          <p
-            className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-slate-500"
-            role="status"
-          >
-            Aún no hay diapositivas. Crea una para reemplazar el Hero
-            institucional de respaldo.
-          </p>
-        ) : (
-          <div className="space-y-5">
-            {slides.map((slide) => (
-              <article
-                key={`${slide.id}-${slide.updated_at}`}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6"
-              >
-                <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
-                  <div className="flex min-w-0 items-start gap-4">
-                    <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
-                      {slide.media_type === "image" ? (
-                        <Image
-                          src={slide.media_url}
-                          alt={slide.alt_text ?? ""}
-                          fill
-                          unoptimized
-                          sizes="112px"
-                          className="object-cover"
-                        />
-                      ) : slide.poster_url ? (
-                        <Image
-                          src={slide.poster_url}
-                          alt=""
-                          fill
-                          unoptimized
-                          sizes="112px"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <div
-                          className="flex h-full items-center justify-center text-xs font-semibold text-sky-700"
-                          aria-hidden="true"
-                        >
-                          VIDEO
-                        </div>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-lg font-semibold text-slate-900">
-                          {slide.title}
-                        </h3>
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                            slide.is_active
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {slide.is_active ? "Publicado" : "Borrador"}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-sm text-slate-500">
-                        {slide.media_type === "image" ? "Imagen" : "Video"} ·
-                        {" "}Orden {slide.sort_order}
-                      </p>
-                    </div>
-                  </div>
+      {slides.length ? (
+        <RecordGrid>
+          {slides.map((slide) => (
+            <RecordCard
+              key={`${slide.id}-${slide.updated_at}`}
+              icon="carousel"
+              image={slide.media_type === "image" ? slide.media_url : slide.poster_url}
+              title={slide.title}
+              status={slide.is_active ? "ACTIVE" : "DRAFT"}
+              statusLabel={slide.is_active ? "Publicado" : "Borrador"}
+              footer={
+                <>
+                  <EditPanel>
+                    <SlideEditor slide={slide} onSaved={refresh} />
+                  </EditPanel>
                   <SlideActions slide={slide} onChanged={refresh} />
-                </header>
-                <details>
-                  <summary className="cursor-pointer border-t border-slate-200 pt-4 text-sm font-medium text-sky-700 outline-none hover:text-sky-700 focus-visible:ring-2 focus-visible:ring-sky-600">
-                    Editar diapositiva
-                  </summary>
-                  <div className="mt-5">
-                    <SlideEditor
-                      key={`${slide.id}-${slide.updated_at}`}
-                      slide={slide}
-                      onSaved={refresh}
-                    />
-                  </div>
-                </details>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+                </>
+              }
+            >
+              {slide.media_type === "image" ? "Imagen" : "Video"} · Orden {slide.sort_order}
+            </RecordCard>
+          ))}
+        </RecordGrid>
+      ) : (
+        <p className="surface-card p-8 text-center text-sm text-slate-600" role="status">
+          Aún no hay diapositivas. Crea una para reemplazar la portada de respaldo.
+        </p>
+      )}
     </div>
   );
 }

@@ -1,108 +1,61 @@
-/* Light theme shared by the administration panel and the appointment pages. */
+/* Administration panel and appointment pages. */
 .workspace {
   min-height: 100vh;
-  color-scheme: light;
-  background: #f6f7f9;
-  color: #0f172a;
-}
-
-.workspace :focus-visible {
-  outline-color: #0284c7;
-  outline-offset: 2px;
-}
-
-.workspace ::selection {
-  background: #bae6fd;
-  color: #082f49;
-}
-
-/* The floating install button would cover the actions of these pages. */
-body:has(.workspace) .install-prompt {
-  display: none;
+  background: var(--workspace);
+  color: var(--text-color-slate-900);
 }
 
 @layer components {
-  .workspace .surface-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 0.75rem;
-    background: #fff;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  .workspace :is(.surface-card, .record-card) {
+    border: 1px solid var(--card-border);
+    border-radius: 1rem;
+    background: var(--background-color-white);
+    box-shadow: 0 4px 12px rgb(37 99 235 / 0.07);
   }
 
-  .workspace .field-control {
+  .workspace .record-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-top: 3px solid #2563eb;
+  }
+
+  /* An open form needs the whole row. */
+  .workspace .record-card:has(> footer > details[open]) {
+    grid-column: 1 / -1;
+  }
+
+  .workspace :is(.button-edit, .button-danger) {
+    display: inline-flex;
     min-height: 2.75rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.5rem;
-    background: #fff;
-    padding-inline: 0.75rem;
-    color: #0f172a;
-  }
-
-  .workspace .field-control::placeholder {
-    color: #64748b;
-  }
-
-  .workspace .field-control:focus {
-    border-color: #0284c7;
-    box-shadow: 0 0 0 3px rgb(2 132 199 / 0.16);
-  }
-
-  .workspace :is(.button-primary, .button-secondary) {
-    min-height: 2.75rem;
-    border-radius: 0.5rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border-color-blue-200);
+    border-radius: 0.625rem;
+    background: var(--background-color-blue-50);
     padding-inline: 1rem;
-    font-weight: 500;
-  }
-
-  .workspace .button-primary {
-    background: #0369a1;
-    color: #fff;
-  }
-
-  .workspace .button-primary:hover {
-    background: #075985;
-  }
-
-  .workspace .button-secondary {
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    color: #1e293b;
-  }
-
-  .workspace .button-secondary:hover {
-    border-color: #94a3b8;
-    background: #f8fafc;
-    color: #0f172a;
-  }
-
-  .workspace button:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
-  .notice {
-    border: 1px solid;
-    border-radius: 0.5rem;
-    padding: 0.75rem 1rem;
+    color: var(--text-color-blue-700);
     font-size: 0.875rem;
-    line-height: 1.5rem;
+    font-weight: 600;
   }
 
-  .notice-error {
-    border-color: #fecaca;
-    background: #fef2f2;
-    color: #991b1b;
+  .workspace .button-edit:hover {
+    background: var(--background-color-blue-100);
   }
 
-  .notice-success {
-    border-color: #a7f3d0;
-    background: #ecfdf5;
-    color: #065f46;
+  .workspace .button-edit::-webkit-details-marker {
+    display: none;
   }
 
-  .notice-warning {
-    border-color: #fde68a;
-    background: #fffbeb;
-    color: #92400e;
+  .workspace .button-danger {
+    border-color: var(--border-color-red-200);
+    background: var(--background-color-red-50);
+    color: var(--text-color-red-700);
+  }
+
+  .workspace .button-danger:hover {
+    background: var(--background-color-red-100);
   }
 }

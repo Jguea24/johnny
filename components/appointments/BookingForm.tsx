@@ -53,7 +53,7 @@ export default function BookingForm({
 
       <form action={action} className="surface-card space-y-4 p-5 lg:sticky lg:top-6">
         <input type="hidden" name="slot_id" value={slotId} />
-        <div className="border-l-2 border-sky-700 pl-3" aria-live="polite">
+        <div className="border-l-2 border-blue-600 pl-3" aria-live="polite">
           <p className="text-sm text-slate-600">{service.title}</p>
           <p className="font-medium text-slate-900">
             {slot ? formatDay(dayKey(slot.starts_at, slot.time_zone)) : "Elige un día y una hora"}
@@ -76,7 +76,7 @@ export default function BookingForm({
           </label>
         ))}
         {state.error ? <p className="notice notice-error" role="alert">{state.error}</p> : null}
-        <button type="submit" disabled={pending || !slot} className="button-primary w-full">
+        <button type="submit" aria-busy={pending} disabled={pending || !slot} className="button-primary w-full">
           {pending ? "Enviando…" : "Solicitar cita"}
         </button>
       </form>

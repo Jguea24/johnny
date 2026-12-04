@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import AdminDataManager from "@/components/admin/AdminDataManager";
 import AdminPage, { AdminPageSkeleton } from "@/components/admin/AdminPage";
 import DigitalServicesManager from "@/components/admin/DigitalServicesManager";
-import type { AdminRecord } from "@/components/admin/record-fields";
+import { settingKeys, type AdminRecord } from "@/components/admin/record-fields";
 import { requireAdmin } from "@/lib/auth/identity";
 import { publicSiteSettingKeys } from "@/lib/site-settings";
 
@@ -286,7 +286,8 @@ async function loadSection(section: Section): Promise<{
     records = (data ?? []).map((row) => {
       const settingValue =
         typeof row.value === "string" ? row.value : JSON.stringify(row.value);
-      return createRecord(row.key, row.key, settingValue, {
+      const label = settingKeys.find((item) => item.value === row.key)?.label ?? row.key;
+      return createRecord(row.key, label, settingValue, {
         key: row.key,
         value: settingValue,
       });

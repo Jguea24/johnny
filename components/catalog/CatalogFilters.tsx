@@ -16,11 +16,11 @@ export default function CatalogFilters({
   onQueryChange: (value: string) => void;
 }) {
   return (
-    <div className="surface-card mt-8 grid min-w-0 gap-4 p-4 sm:mt-10 sm:grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] sm:p-5">
+    <div className="surface-card grid min-w-0 gap-4 p-4 sm:grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] sm:p-5">
       <div>
         <label
           htmlFor="catalog-category"
-          className="mb-2 block text-sm font-medium text-slate-300"
+          className="mb-2 block text-sm font-medium text-slate-700"
         >
           Categoría
         </label>
@@ -41,7 +41,7 @@ export default function CatalogFilters({
       <div>
         <label
           htmlFor="catalog-search"
-          className="mb-2 block text-sm font-medium text-slate-300"
+          className="mb-2 block text-sm font-medium text-slate-700"
         >
           Buscar
         </label>

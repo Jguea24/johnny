@@ -25,9 +25,9 @@ export default function AdminPage({
 export function AdminPageSkeleton() {
   return (
     <div aria-busy="true" aria-label="Cargando" className="space-y-4">
-      <div className="h-8 w-48 rounded-lg bg-slate-200" />
-      <div className="h-24 rounded-xl bg-slate-200/70" />
-      <div className="h-72 rounded-xl bg-slate-200/70" />
+      <div className="skeleton h-8 w-48" />
+      <div className="skeleton h-24" />
+      <div className="skeleton h-72" />
     </div>
   );
 }

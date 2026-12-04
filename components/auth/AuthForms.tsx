@@ -19,8 +19,8 @@ function FormFeedback({ state }: { state: AuthActionState }) {
     <p
       className={`auth-feedback rounded-xl border px-4 py-3 text-sm ${
         state.error
-          ? "border-rose-400/30 bg-rose-400/10 text-rose-200"
-          : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+          ? "border-rose-200 bg-rose-50 text-rose-800"
+          : "border-emerald-200 bg-emerald-50 text-emerald-800"
       }`}
       role={state.error ? "alert" : "status"}
       aria-live="polite"
@@ -47,7 +47,7 @@ function FormField({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-200">
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-700">
         {label}
       </label>
       <input
@@ -73,6 +73,7 @@ function SubmitButton({
   return (
     <button
       type="submit"
+      aria-busy={disabled}
       disabled={disabled}
       className="button-primary w-full"
     >
@@ -103,11 +104,11 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       <div className="flex flex-wrap justify-between gap-3 text-sm">
         <Link
           href="/recuperar-contrasena"
-          className="text-cyan-300 hover:text-cyan-200"
+          className="text-blue-700 hover:text-blue-900"
         >
           ¿Olvidaste tu contraseña?
         </Link>
-        <Link href="/registro" className="text-slate-300 hover:text-white">
+        <Link href="/registro" className="text-slate-700 hover:text-blue-900">
           Crear cuenta
         </Link>
       </div>
@@ -140,9 +141,9 @@ export function RegistrationForm() {
       <SubmitButton disabled={pending}>
         {pending ? "Creando cuenta…" : "Crear cuenta"}
       </SubmitButton>
-      <p className="text-center text-sm text-slate-400">
+      <p className="text-center text-sm text-slate-600">
         ¿Ya tienes cuenta?{" "}
-        <Link href="/login" className="text-cyan-300 hover:text-cyan-200">
+        <Link href="/login" className="text-blue-700 hover:text-blue-900">
           Inicia sesión
         </Link>
       </p>
@@ -176,8 +177,8 @@ export function ResendConfirmationForm({ initialEmail }: { initialEmail: string 
   }, [cooldownActive]);
 
   return (
-    <form action={serverAction} className="space-y-3 rounded-xl border border-white/10 bg-white/[0.025] p-4">
-      <p className="text-sm font-medium text-slate-200">¿No recibiste el correo?</p>
+    <form action={serverAction} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <p className="text-sm font-medium text-slate-700">¿No recibiste el correo?</p>
       <FormField
         id="email"
         label="Correo para reenviar la confirmación"
@@ -197,7 +198,7 @@ export function ResendConfirmationForm({ initialEmail }: { initialEmail: string 
             ? `Reenviar en ${cooldown} s`
             : "Reenviar confirmación"}
       </button>
-      <p className="text-xs leading-5 text-slate-400">
+      <p className="text-xs leading-5 text-slate-600">
         Supabase limita los reenvíos; espera al menos 60 segundos entre solicitudes.
       </p>
     </form>
@@ -216,7 +217,7 @@ export function PasswordRecoveryForm() {
       <SubmitButton disabled={pending}>
         {pending ? "Enviando solicitud…" : "Enviar enlace de recuperación"}
       </SubmitButton>
-      <Link href="/login" className="block text-center text-sm text-cyan-300 hover:text-cyan-200">
+      <Link href="/login" className="block text-center text-sm text-blue-700 hover:text-blue-900">
         Volver a iniciar sesión
       </Link>
     </form>

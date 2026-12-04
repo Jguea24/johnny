@@ -57,7 +57,7 @@ const commonStatusOptions: Record<string, Option[]> = {
   ],
 };
 
-const settingKeys: Option[] = [
+export const settingKeys: Option[] = [
   { value: "site.title", label: "Título del sitio" },
   { value: "site.description", label: "Descripción del sitio" },
   { value: "contact.email", label: "Correo público" },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSiteTexts } from "@/lib/site-settings";
 import AuthCard from "@/components/auth/AuthCard";
 import { RegistrationForm } from "@/components/auth/AuthForms";
 
@@ -7,12 +8,14 @@ export const metadata: Metadata = {
   description: "Crea tu cuenta para gestionar tu perfil.",
 };
 
-export default function RegistrationPage() {
+export default async function RegistrationPage() {
+  const texts = await getSiteTexts();
+
   return (
     <AuthCard
-      eyebrow="Únete"
-      title="Crear cuenta"
-      description="Regístrate para administrar tu perfil. Confirma tu correo electrónico antes de iniciar sesión."
+      eyebrow={texts.register_label}
+      title={texts.register_title}
+      description={texts.register_text}
     >
       <RegistrationForm />
     </AuthCard>

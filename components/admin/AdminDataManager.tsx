@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import AdminRecordForm from "@/components/admin/AdminRecordForm";
 import CreatePanel from "@/components/admin/CreatePanel";
+import RecordCard, { EditPanel, RecordGrid, SearchField } from "@/components/admin/RecordCard";
 import {
   fieldsFor,
   sectionLabels,
@@ -12,9 +13,27 @@ import {
   type AdminSection,
   type Option,
 } from "@/components/admin/record-fields";
-import StatusBadge from "@/components/ui/StatusBadge";
+import { serviceIcon, type IconName } from "@/components/ui/Icon";
+import { parseYouTubeLink } from "@/lib/portfolio-links";
 
-const pageSize = 10;
+const pageSize = 12;
+
+const sectionIcons: Record<AdminSection, IconName> = {
+  usuarios: "users",
+  servicios: "services",
+  proyectos: "projects",
+  categorias: "categories",
+  solicitudes: "requests",
+  mensajes: "messages",
+  testimonios: "testimonials",
+  configuracion: "settings",
+};
+
+function recordImage({ fields }: AdminRecord) {
+  const image = fields.main_image || fields.image_url || fields.avatar_url || fields.photo_url;
+  if (typeof image === "string") return image;
+  return parseYouTubeLink(typeof fields.demo_url === "string" ? fields.demo_url : null)?.thumbnailUrl;
+}
 
 export default function AdminDataManager({
   section,
@@ -56,77 +75,70 @@ export default function AdminDataManager({
         </CreatePanel>
       ) : null}
 
-      <section className="surface-card overflow-hidden" aria-label="Registros">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
-          <input
-            type="search"
-            aria-label="Buscar registros"
-            placeholder="Buscar"
+      <section className="space-y-5" aria-label="Registros">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SearchField
+            label="Buscar registros"
             value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
+            onChange={(value) => {
+              setQuery(value);
               setPage(0);
             }}
-            className="field-control sm:max-w-xs"
           />
-          <p className="text-sm tabular-nums text-slate-600" role="status">
+          <p className="text-sm tabular-nums text-slate-700" role="status">
             {matches.length} {matches.length === 1 ? "registro" : "registros"}
           </p>
         </div>
 
         {visible.length ? (
-          <ul className="divide-y divide-slate-200">
+          <RecordGrid>
             {visible.map((record) => {
-              const status = record.fields.status;
+              const status = typeof record.fields.status === "string" ? record.fields.status : undefined;
               return (
-                <li key={record.id} className="p-4 sm:px-5">
-                  <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-                    <div className="min-w-0 flex-1 basis-64">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="break-words font-medium text-slate-900">{record.title}</h2>
-                        {typeof status === "string" ? (
-                          <StatusBadge status={status}>{statusLabels[status] ?? status}</StatusBadge>
-                        ) : null}
-                      </div>
-                      <p className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-slate-600">{record.details}</p>
-                    </div>
-                    {canDelete ? (
-                      <AdminRecordForm
-                        section={section}
-                        fields={[]}
-                        recordId={record.id}
-                        recordKey={typeof record.fields.key === "string" ? record.fields.key : undefined}
-                        operation="delete"
-                        title={record.title}
-                      />
-                    ) : null}
-                  </div>
-                  <details className="mt-2">
-                    <summary className="w-fit cursor-pointer py-2 text-sm font-medium text-sky-700 hover:text-sky-900">
-                      {statusOnly ? "Cambiar estado" : "Editar"}
-                    </summary>
-                    <div className="pt-3">
-                      <AdminRecordForm
-                        section={section}
-                        fields={fields}
-                        values={record.fields}
-                        recordId={record.id}
-                        operation="update"
-                      />
-                    </div>
-                  </details>
-                </li>
+                <RecordCard
+                  key={record.id}
+                  icon={section === "servicios" ? serviceIcon(record.title) : sectionIcons[section]}
+                  image={recordImage(record)}
+                  title={record.title}
+                  status={status}
+                  statusLabel={status && statusLabels[status]}
+                  footer={
+                    <>
+                      <EditPanel label={statusOnly ? "Cambiar estado" : "Editar"}>
+                        <AdminRecordForm
+                          section={section}
+                          fields={fields}
+                          values={record.fields}
+                          recordId={record.id}
+                          operation="update"
+                        />
+                      </EditPanel>
+                      {canDelete ? (
+                        <AdminRecordForm
+                          section={section}
+                          fields={[]}
+                          recordId={record.id}
+                          recordKey={typeof record.fields.key === "string" ? record.fields.key : undefined}
+                          operation="delete"
+                          title={record.title}
+                        />
+                      ) : null}
+                    </>
+                  }
+                >
+                  {record.details}
+                </RecordCard>
               );
             })}
-          </ul>
+          </RecordGrid>
         ) : (
-          <p className="p-8 text-center text-sm text-slate-600">
+          <p className="surface-card p-8 text-center text-sm text-slate-600">
             {records.length ? "Ningún registro coincide con la búsqueda" : "Aún no hay registros"}
           </p>
         )}
 
         {pageCount > 1 ? (
-          <nav className="flex items-center justify-between gap-4 border-t border-slate-200 p-4" aria-label="Paginación">
+          <nav className="flex items-center justify-between gap-4" aria-label="Paginación">
             <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="button-secondary">
               Anterior
             </button>

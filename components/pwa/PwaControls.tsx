@@ -153,39 +153,36 @@ export default function PwaControls() {
   if (!isOffline && !installPrompt && !showManualHelp) return null;
 
   return (
-    <aside
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-[calc(1rem+env(safe-area-inset-left))] z-[60] flex max-w-[calc(100vw-2rem)] flex-col items-start gap-2"
-      aria-label="Estado de la aplicación"
-    >
+    <>
       {isOffline ? (
         <p
-          className="max-w-sm rounded-xl border border-amber-300/30 bg-slate-950/95 px-4 py-3 text-sm text-amber-100 shadow-xl"
+          className="notice notice-warning fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[60] shadow-md sm:right-auto sm:max-w-sm"
           role="status"
-          aria-live="polite"
         >
-          Parece que estás sin conexión. Los formularios y los datos
-          actualizados requieren Internet.
+          Parece que estás sin conexión. Los formularios y los datos actualizados requieren Internet.
         </p>
       ) : null}
-      {showInstall && installPrompt ? (
-        <button
-          type="button"
-          onClick={() => void installApp()}
-          className="install-prompt min-h-11 rounded-full border border-cyan-200/30 bg-slate-950/95 px-4 text-sm font-semibold text-cyan-100 shadow-xl hover:border-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+      {showInstall && (installPrompt || showManualHelp) ? (
+        <aside
+          aria-label="Instalar la aplicación"
+          className="install-prompt bg-ink pb-[max(1.5rem,env(safe-area-inset-bottom))] text-sm text-slate-300"
         >
-          Instalar Johnny
-        </button>
+          <div className="page-container">
+            {installPrompt ? (
+              <button type="button" onClick={() => void installApp()} className="min-h-11 underline underline-offset-4 hover:text-white">
+                Instalar Johnny en este dispositivo
+              </button>
+            ) : (
+              <details>
+                <summary className="flex min-h-11 w-fit cursor-pointer items-center underline underline-offset-4 hover:text-white">
+                  Añadir Johnny a este dispositivo
+                </summary>
+                <p className="leading-6">{manualInstructions}</p>
+              </details>
+            )}
+          </div>
+        </aside>
       ) : null}
-      {showManualHelp && manualInstructions ? (
-        <details className="install-prompt max-w-sm rounded-xl border border-white/15 bg-slate-950/95 px-4 py-2 text-sm text-slate-200 shadow-xl">
-          <summary className="min-h-7 cursor-pointer font-medium text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-            Añadir Johnny al dispositivo
-          </summary>
-          <p className="pt-2 leading-6 text-slate-300">
-            {manualInstructions}
-          </p>
-        </details>
-      ) : null}
-    </aside>
+    </>
   );
 }

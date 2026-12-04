@@ -1,0 +1,123 @@
+/*
+ * Light and dark colours. Backgrounds, texts and borders have their own values,
+ * so classes such as bg-white or text-slate-700 change with the theme.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme static {
+  --color-ink: #0b1b33;
+
+  --background-color-white: var(--color-white);
+  --background-color-ink: var(--color-ink);
+  --background-color-slate-50: var(--color-slate-50);
+  --background-color-slate-100: var(--color-slate-100);
+  --background-color-slate-200: var(--color-slate-200);
+  --background-color-blue-50: var(--color-blue-50);
+  --background-color-blue-100: var(--color-blue-100);
+  --background-color-blue-700: var(--color-blue-700);
+  --background-color-sky-100: var(--color-sky-100);
+  --background-color-sky-300: var(--color-sky-300);
+  --background-color-sky-400: var(--color-sky-400);
+  --background-color-cyan-100: var(--color-cyan-100);
+  --background-color-emerald-50: var(--color-emerald-50);
+  --background-color-emerald-100: var(--color-emerald-100);
+  --background-color-amber-50: var(--color-amber-50);
+  --background-color-amber-100: var(--color-amber-100);
+  --background-color-rose-50: var(--color-rose-50);
+  --background-color-red-50: var(--color-red-50);
+  --background-color-red-100: var(--color-red-100);
+
+  --text-color-ink: var(--color-ink);
+  --text-color-slate-500: var(--color-slate-500);
+  --text-color-slate-600: var(--color-slate-600);
+  --text-color-slate-700: var(--color-slate-700);
+  --text-color-slate-800: var(--color-slate-800);
+  --text-color-slate-900: var(--color-slate-900);
+  --text-color-slate-950: var(--color-slate-950);
+  --text-color-blue-600: var(--color-blue-600);
+  --text-color-blue-700: var(--color-blue-700);
+  --text-color-blue-800: var(--color-blue-800);
+  --text-color-blue-900: var(--color-blue-900);
+  --text-color-emerald-700: var(--color-emerald-700);
+  --text-color-emerald-800: var(--color-emerald-800);
+  --text-color-emerald-900: var(--color-emerald-900);
+  --text-color-amber-800: var(--color-amber-800);
+  --text-color-red-700: var(--color-red-700);
+  --text-color-red-800: var(--color-red-800);
+  --text-color-rose-800: var(--color-rose-800);
+
+  --border-color-ink: var(--color-ink);
+  --border-color-slate-200: var(--color-slate-200);
+  --border-color-slate-300: var(--color-slate-300);
+  --border-color-slate-400: var(--color-slate-400);
+  --border-color-blue-200: var(--color-blue-200);
+  --border-color-blue-300: var(--color-blue-300);
+  --border-color-emerald-200: var(--color-emerald-200);
+  --border-color-emerald-300: var(--color-emerald-300);
+  --border-color-amber-200: var(--color-amber-200);
+  --border-color-amber-300: var(--color-amber-300);
+  --border-color-rose-200: var(--color-rose-200);
+  --border-color-red-200: var(--color-red-200);
+}
+
+:root {
+  --workspace: #f5f9ff;
+  --card-border: #d3e0f0;
+}
+
+.dark {
+  --workspace: #0c1422;
+  --card-border: #2d3b52;
+
+  --background-color-white: #151f2f;
+  --background-color-ink: #081122;
+  --background-color-slate-50: #1a2537;
+  --background-color-slate-100: #202c40;
+  --background-color-slate-200: #2b3950;
+  --background-color-blue-50: #16294a;
+  --background-color-blue-100: #1b3157;
+  --background-color-blue-700: #1d3f9c;
+  --background-color-sky-100: #10243f;
+  --background-color-sky-300: #2b4a6b;
+  --background-color-sky-400: #3a608a;
+  --background-color-cyan-100: #0c2c38;
+  --background-color-emerald-50: #0f2d28;
+  --background-color-emerald-100: #0d2b27;
+  --background-color-amber-50: #2e2413;
+  --background-color-amber-100: #25221d;
+  --background-color-rose-50: #35191f;
+  --background-color-red-50: #35191c;
+  --background-color-red-100: #48201f;
+
+  --text-color-ink: #f1f5f9;
+  --text-color-slate-500: #94a3b8;
+  --text-color-slate-600: #b4c0d0;
+  --text-color-slate-700: #cbd5e1;
+  --text-color-slate-800: #e2e8f0;
+  --text-color-slate-900: #f1f5f9;
+  --text-color-slate-950: #f8fafc;
+  --text-color-blue-600: #60a5fa;
+  --text-color-blue-700: #93c5fd;
+  --text-color-blue-800: #bfdbfe;
+  --text-color-blue-900: #bfdbfe;
+  --text-color-emerald-700: #6ee7b7;
+  --text-color-emerald-800: #a7f3d0;
+  --text-color-emerald-900: #d1fae5;
+  --text-color-amber-800: #fcd34d;
+  --text-color-red-700: #fca5a5;
+  --text-color-red-800: #fecaca;
+  --text-color-rose-800: #fecdd3;
+
+  --border-color-ink: #cbd5e1;
+  --border-color-slate-200: #2d3b52;
+  --border-color-slate-300: #4f6080;
+  --border-color-slate-400: #64748b;
+  --border-color-blue-200: #2b4a7c;
+  --border-color-blue-300: #35598f;
+  --border-color-emerald-200: #1f5a4c;
+  --border-color-emerald-300: #1f5a4c;
+  --border-color-amber-200: #5f4a1d;
+  --border-color-amber-300: #5f4a1d;
+  --border-color-rose-200: #6b2a33;
+  --border-color-red-200: #6b2a33;
+}

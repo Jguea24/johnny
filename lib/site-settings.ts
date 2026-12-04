@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
+import { defaultTexts, maxTextLength, type SiteTexts } from "@/lib/site-texts";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import type { Database } from "@/types/database";
 
@@ -74,10 +75,7 @@ function urlSetting(
   }
 }
 
-async function loadPublicSiteSettings(
-  url: string,
-  publishableKey: string,
-): Promise<PublicSiteSettings> {
+async function loadSettingValues(url: string, publishableKey: string): Promise<Map<string, unknown>> {
   "use cache";
   cacheLife("hours");
   cacheTag("public-site-settings");
@@ -89,20 +87,23 @@ async function loadPublicSiteSettings(
       persistSession: false,
     },
   });
-  const { data, error } = await supabase
-    .from("site_settings")
-    .select("key,value")
-    .in("key", [...publicSiteSettingKeys]);
+  // The database only lets visitors read the public keys.
+  const { data, error } = await supabase.from("site_settings").select("key,value");
   if (error) {
     console.error(
       `Unable to load public site settings. Supabase code: ${error.code}`,
     );
-    return defaults;
   }
+  return new Map((data ?? []).map((row) => [row.key, row.value]));
+}
 
-  const values = new Map<string, unknown>(
-    (data ?? []).map((row) => [row.key, row.value]),
-  );
+async function getSettingValues(): Promise<Map<string, unknown>> {
+  const config = getSupabaseConfig();
+  return config ? loadSettingValues(config.url, config.publishableKey) : new Map();
+}
+
+export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
+  const values = await getSettingValues();
   const email = textSetting(values, "contact.email", "", 254);
   return {
     title: textSetting(values, "site.title", defaults.title, 80),
@@ -124,8 +125,9 @@ async function loadPublicSiteSettings(
   };
 }
 
-export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
-  const config = getSupabaseConfig();
-  if (!config) return defaults;
-  return loadPublicSiteSettings(config.url, config.publishableKey);
+export async function getSiteTexts(): Promise<SiteTexts> {
+  const values = await getSettingValues();
+  return Object.fromEntries(
+    Object.entries(defaultTexts).map(([id, text]) => [id, textSetting(values, `text.${id}`, text, maxTextLength)]),
+  ) as SiteTexts;
 }

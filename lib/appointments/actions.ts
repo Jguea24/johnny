@@ -2,13 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUserId } from "@/lib/auth/identity";
-import { sendAppointmentEmail } from "@/lib/appointments/notifications";
+import { notifyBusiness, sendAppointmentEmail } from "@/lib/appointments/notifications";
 import { createClient } from "@/lib/supabase/server";
 
 export type AppointmentActionState = { error?: string; success?: string };
 
+const emailColumns = "id,service_title,starts_at,ends_at,time_zone,customer_name,customer_email,customer_phone";
 const slotTaken = "Ese horario ya no está disponible. Elige otro.";
 
 const bookingSchema = z.object({
@@ -71,10 +73,11 @@ export async function createAppointmentAction(
       ends_at: slot.ends_at,
       time_zone: slot.time_zone,
     })
-    .select("id,service_title,starts_at,ends_at,time_zone,customer_name,customer_email")
+    .select(emailColumns)
     .single();
   if (error) return { error: describeError("Appointment creation", error) };
 
+  after(() => notifyBusiness("booked", appointment));
   const emailSent = await sendAppointmentEmail("requested", appointment);
   revalidateAppointments();
   redirect(`/citas/${appointment.id}?registrada=${emailSent ? "con-correo" : "sin-correo"}`);
@@ -103,11 +106,12 @@ export async function rescheduleAppointmentAction(
     .eq("id", input.data.appointment_id)
     .eq("user_id", userId)
     .in("status", ["PENDING", "CONFIRMED"])
-    .select("id")
+    .select(emailColumns)
     .maybeSingle();
   if (error) return { error: describeError("Appointment reschedule", error) };
   if (!data) return { error: "Esta cita ya no se puede reagendar." };
 
+  after(() => notifyBusiness("rescheduled", data));
   revalidateAppointments();
   return { success: "Cita reagendada. Te confirmaremos el nuevo horario." };
 }
