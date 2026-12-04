@@ -53,8 +53,11 @@ export default function PushToggle({ publicKey }: { publicKey: string }) {
     setPending(true);
     try {
       await (status === "on" ? turnOff() : turnOn());
-    } catch {
-      setError("No se pudo cambiar. Revisa tu conexión e inténtalo de nuevo.");
+    } catch (reason) {
+      // Brave blocks the push service until the person allows it.
+      setError(reason instanceof DOMException && reason.name === "AbortError"
+        ? "El navegador bloquea los avisos. En Brave, entra en Configuración, Privacidad y seguridad, y activa los servicios de Google para mensajería push. Luego reinicia Brave."
+        : "No se pudo cambiar. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setPending(false);
     }
@@ -72,7 +75,7 @@ export default function PushToggle({ publicKey }: { publicKey: string }) {
               ? "Recibe una notificación cuando un cliente agende una cita, aunque la página esté cerrada."
               : "Este navegador no los admite. En iPhone, añade la página a la pantalla de inicio y ábrela desde ahí."}
         </p>
-        {error ? <p className="mt-1 text-sm text-rose-700" role="alert">{error}</p> : null}
+        {error ? <p className="mt-1 text-sm text-red-700" role="alert">{error}</p> : null}
       </div>
       {status === "unsupported" ? null : (
         <button type="button" onClick={toggle} disabled={pending} className={status === "on" ? "button-secondary" : "button-primary"}>

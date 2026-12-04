@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import CustomerBadge from "@/components/appointments/CustomerBadge";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import TabLinks from "@/components/ui/TabLinks";
 import { signOutAction } from "@/lib/auth/actions";
@@ -27,6 +28,9 @@ export default function CitasLayout({ children }: { children: ReactNode }) {
             </Suspense>
           </div>
           <ThemeToggle />
+          <Suspense fallback={null}>
+            <CustomerBadge />
+          </Suspense>
           <Link href="/" className={actionClass}>Ver sitio</Link>
           <form action={signOutAction}>
             <button type="submit" className={actionClass}>Cerrar sesión</button>

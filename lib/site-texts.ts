@@ -113,7 +113,9 @@ export const textGroups = {
     reset_text: ["Contraseña nueva, descripción", "Elige una contraseña nueva para completar la recuperación."],
   },
   "Citas y cuenta del cliente": {
-    booking_title: ["Agendar, título", "Agendar una cita"],
+    booking_greeting: ["Agendar, saludo antes del nombre", "Hola"],
+    booking_title: ["Agendar, título si la cuenta no tiene nombre", "Agendar una cita"],
+    booking_text: ["Agendar, descripción", "Elige el servicio, el día y la hora que te queden mejor."],
     booking_empty_title: ["Sin horas libres, título", "No hay horarios libres en este momento"],
     booking_empty_text: ["Sin horas libres, descripción", "Escríbenos y coordinamos una hora contigo."],
     appointments_title: ["Mis citas, título", "Mis citas"],

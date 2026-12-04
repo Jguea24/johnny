@@ -12,7 +12,7 @@ export default async function AgendarCitaPage() {
   const userId = await getAuthenticatedUserId("/citas/agendar");
   const supabase = await createClient();
   const [services, slots, profile] = await Promise.all([
-    supabase.from("services").select("id,title").eq("status", "ACTIVE").order("sort_order"),
+    supabase.from("services").select("id,title,short_description").eq("status", "ACTIVE").order("sort_order"),
     supabase
       .from("appointment_slots")
       .select("id,service_id,starts_at,ends_at,time_zone")
@@ -28,10 +28,16 @@ export default async function AgendarCitaPage() {
     slots.data?.some((slot) => slot.service_id === service.id),
   );
   const texts = await getSiteTexts();
+  const firstName = profile.data?.full_name?.trim().split(/\s+/)[0];
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold text-slate-900">{texts.booking_title}</h1>
+      <header className="mb-8">
+        <h1 className="break-words text-2xl font-semibold text-slate-900 sm:text-3xl">
+          {firstName ? `${texts.booking_greeting}, ${firstName}` : texts.booking_title}
+        </h1>
+        <p className="mt-1 text-slate-600">{texts.booking_text}</p>
+      </header>
       {error ? (
         <p className="notice notice-error" role="alert">No se pudieron cargar los horarios. Inténtalo de nuevo en unos minutos.</p>
       ) : bookable.length ? (
