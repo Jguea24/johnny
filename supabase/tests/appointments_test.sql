@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(19);
+SELECT plan(22);
 
 insert into auth.users (id, aud, role, email, raw_user_meta_data) values
   ('b0000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'citas-admin@example.invalid', '{}'),
@@ -91,6 +91,12 @@ alter table public.appointments enable trigger appointments_validate_slot;
 select pg_temp.sign_in('b0000000-0000-4000-8000-000000000003');
 set local role authenticated;
 select throws_ok($$ update public.appointments set status = 'CANCELLED' $$, '42501', 'APPOINTMENT_ALREADY_STARTED', 'a started appointment cannot be cancelled by the customer');
+select lives_ok($$ update public.appointments set customer_hidden_at = now() $$, 'a customer hides a past appointment');
+delete from public.appointments;
+select is((select count(*) from public.appointments), 1::bigint, 'a customer cannot delete appointments');
+select pg_temp.sign_in('b0000000-0000-4000-8000-000000000001');
+delete from public.appointments;
+select is((select count(*) from public.appointments where status not in ('PENDING', 'CONFIRMED')), 0::bigint, 'the administrator deletes finished appointments');
 
 reset role;
 SELECT * FROM finish();

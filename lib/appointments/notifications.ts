@@ -1,6 +1,7 @@
 import "server-only";
 import { createTransport } from "nodemailer";
 import { dayKey, formatDay, formatTimeRange } from "@/lib/appointments/schedule";
+import { notifyAdmins } from "@/lib/push";
 import { getConfiguredSiteUrl } from "@/lib/site-url";
 
 type AppointmentEmail = {
@@ -142,24 +143,32 @@ export function sendAppointmentEmail(event: keyof typeof messages, appointment: 
   });
 }
 
-/** Tells the business. Answering the email writes to the customer. */
+/** Tells the business on its devices and by email. Answering the email writes to the customer. */
 export async function notifyBusiness(
   event: "booked" | "rescheduled",
   appointment: AppointmentEmail & { customer_phone: string | null },
 ) {
+  const heading = event === "booked" ? "Nueva cita por confirmar" : "Un cliente cambió su cita";
+  const details = describeAppointment(appointment);
+  const [service, day] = details;
+  await notifyAdmins({
+    title: heading,
+    body: `${appointment.customer_name}: ${service}. ${day}, ${formatTimeRange(appointment)}.`,
+    url: "/admin/citas",
+  });
+
   const to = process.env.APPOINTMENTS_EMAIL?.trim();
   if (!to) {
-    console.error("The business was not told about an appointment. Set APPOINTMENTS_EMAIL.");
+    console.error("The business was not emailed about an appointment. Set APPOINTMENTS_EMAIL.");
     return;
   }
-  const heading = event === "booked" ? "Nueva cita por confirmar" : "Un cliente cambió su cita";
   await sendEmail({
     to,
     subject: `${heading}: ${appointment.customer_name}`,
     heading,
     intro: `${appointment.customer_name} ${event === "booked" ? "pidió una cita" : "eligió otro horario"}. Confírmala desde el panel.`,
     details: [
-      ...describeAppointment(appointment),
+      ...details,
       `Correo: ${appointment.customer_email}`,
       ...(appointment.customer_phone ? [`Teléfono: ${appointment.customer_phone}`] : []),
     ],

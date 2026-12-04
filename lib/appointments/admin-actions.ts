@@ -70,6 +70,31 @@ export async function updateAppointmentStatusAction(
   };
 }
 
+export async function deleteAppointmentAction(
+  _previous: AppointmentActionState,
+  formData: FormData,
+): Promise<AppointmentActionState> {
+  const { supabase } = await requireAdmin();
+  const id = z.uuid().safeParse(formData.get("appointment_id"));
+  if (!id.success) return { error: "La operación no es válida." };
+
+  const { data, error } = await supabase
+    .from("appointments")
+    .delete()
+    .eq("id", id.data)
+    .in("status", ["CANCELLED", "COMPLETED"])
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    logError("Appointment deletion", error);
+    return { error: "No se pudo eliminar la cita." };
+  }
+  if (!data) return { error: "Solo se eliminan citas canceladas o completadas." };
+
+  revalidateAppointments();
+  return { success: "Cita eliminada." };
+}
+
 export async function publishAvailabilityAction(
   _previous: AppointmentActionState,
   formData: FormData,

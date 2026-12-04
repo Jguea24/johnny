@@ -139,3 +139,27 @@ export async function cancelAppointmentAction(
   revalidateAppointments();
   return { success: "Cita cancelada." };
 }
+
+/** Takes past appointments out of the customer's list. The business keeps them. */
+export async function clearHistoryAction(
+  _previous: AppointmentActionState,
+  formData: FormData,
+): Promise<AppointmentActionState> {
+  const userId = await getAuthenticatedUserId("/citas/mis-citas");
+  const id = z.uuid().nullable().safeParse(formData.get("appointment_id"));
+  if (!id.success) return { error: "La cita no es válida." };
+
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+  const history = supabase
+    .from("appointments")
+    .update({ customer_hidden_at: now })
+    .eq("user_id", userId)
+    .is("customer_hidden_at", null)
+    .or(`status.in.(CANCELLED,COMPLETED),ends_at.lte."${now}"`);
+  const { error } = await (id.data ? history.eq("id", id.data) : history);
+  if (error) return { error: describeError("Appointment history", error) };
+
+  revalidateAppointments();
+  return { success: "Historial actualizado." };
+}

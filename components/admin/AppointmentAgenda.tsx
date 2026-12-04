@@ -2,8 +2,9 @@
 
 import { useActionState, useState } from "react";
 import RecordCard, { RecordGrid, SearchField } from "@/components/admin/RecordCard";
-import { updateAppointmentStatusAction } from "@/lib/appointments/admin-actions";
+import { deleteAppointmentAction, updateAppointmentStatusAction } from "@/lib/appointments/admin-actions";
 import { appointmentStatusLabels, formatDay, formatTimeRange, groupByDay } from "@/lib/appointments/schedule";
+import type { AppointmentActionState } from "@/lib/appointments/actions";
 import type { Database } from "@/types/database";
 
 type Appointment = Database["public"]["Tables"]["appointments"]["Row"];
@@ -18,6 +19,12 @@ const views: { id: View; label: string }[] = [
 function viewOf({ status }: Appointment): View {
   if (status === "PENDING") return "pending";
   return status === "CONFIRMED" ? "confirmed" : "history";
+}
+
+function changeAppointment(previous: AppointmentActionState, formData: FormData) {
+  return formData.has("delete")
+    ? deleteAppointmentAction(previous, formData)
+    : updateAppointmentStatusAction(previous, formData);
 }
 
 function AppointmentRow({
@@ -40,7 +47,22 @@ function AppointmentRow({
       status={appointment.status}
       statusLabel={appointmentStatusLabels[appointment.status]}
       footer={
-        viewOf(appointment) === "history" ? null : (
+        viewOf(appointment) === "history" ? (
+          <form action={action} className="ml-auto">
+            <input type="hidden" name="appointment_id" value={appointment.id} />
+            <button
+              name="delete"
+              value="1"
+              disabled={pending}
+              className="button-danger"
+              onClick={(event) => {
+                if (!window.confirm(`¿Eliminar la cita de ${appointment.customer_name}? Se borrará para siempre, también para el cliente.`)) event.preventDefault();
+              }}
+            >
+              Eliminar
+            </button>
+          </form>
+        ) : (
           <form action={action} className="flex w-full flex-wrap justify-between gap-2">
             <input type="hidden" name="appointment_id" value={appointment.id} />
             {appointment.status === "PENDING" ? (
@@ -82,7 +104,7 @@ export default function AppointmentAgenda({ appointments, now }: { appointments:
   );
   const [query, setQuery] = useState("");
   // The state lives here because a row leaves the view once its status changes.
-  const [state, action, pending] = useActionState(updateAppointmentStatusAction, {});
+  const [state, action, pending] = useActionState(changeAppointment, {});
   const search = query.trim().toLocaleLowerCase("es");
   const visible = appointments.filter((item) =>
     viewOf(item) === view &&

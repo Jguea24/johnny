@@ -51,6 +51,10 @@ de Google) o, si faltan, desde Resend con `RESEND_API_KEY` y `RESEND_FROM_EMAIL`
 Resend solo escribe a clientes con un dominio verificado. Con `APPOINTMENTS_EMAIL`
 también se avisa a ese correo cuando un cliente pide una cita o cambia su horario.
 
+Con `VAPID_PRIVATE_KEY`, el administrador puede activar en `/admin/citas` las
+notificaciones de ese dispositivo. Requieren HTTPS, así que no aparecen en
+desarrollo. Si cambias la clave, hay que activarlas de nuevo.
+
 ## Verificación de cuentas
 
 Al registrarse, el cliente recibe un código y lo escribe en la página. Supabase

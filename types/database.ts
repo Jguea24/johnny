@@ -254,6 +254,7 @@ export type Database = {
           customer_phone: string;
           status: AppointmentStatus;
           cancelled_at: string | null;
+          customer_hidden_at: string | null;
         },
         {
           id?: string;
@@ -269,6 +270,7 @@ export type Database = {
           customer_phone?: string;
           status?: AppointmentStatus;
           cancelled_at?: string | null;
+          customer_hidden_at?: string | null;
           created_at?: string;
           updated_at?: string;
         }
@@ -521,10 +523,18 @@ export type Database = {
         { key: string; value: Json; updated_at: string; updated_by: string | null },
         { key: string; value: Json; updated_at?: string; updated_by?: string | null }
       >;
+      push_subscriptions: Table<
+        { endpoint: string; user_id: string; p256dh: string; auth: string; server_secret: string; created_at: string },
+        { endpoint: string; user_id?: string; p256dh: string; auth: string; server_secret: string; created_at?: string }
+      >;
     };
     Views: Record<string, never>;
     Functions: {
       is_admin: { Args: Record<string, never>; Returns: boolean };
+      admin_push_subscriptions: {
+        Args: { p_secret: string };
+        Returns: { endpoint: string; p256dh: string; auth: string }[];
+      };
       reorder_hero_slide: {
         Args: { p_slide_id: string; p_direction: string };
         Returns: boolean;
