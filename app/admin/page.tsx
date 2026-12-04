@@ -5,6 +5,7 @@ import AdminPage, { AdminPageSkeleton } from "@/components/admin/AdminPage";
 import WeekCalendar from "@/components/admin/WeekCalendar";
 import Icon from "@/components/ui/Icon";
 import StatusBadge from "@/components/ui/StatusBadge";
+import { getPendingWork } from "@/lib/admin/notifications";
 import { addDays, dayKey, dayStart, formatDay } from "@/lib/appointments/schedule";
 import { requireAdmin } from "@/lib/auth/identity";
 import { requestStatusLabels } from "@/lib/requests";
@@ -15,11 +16,8 @@ async function Dashboard() {
   const { supabase } = await requireAdmin();
   const today = dayKey(new Date().toISOString());
   const count = { count: "exact", head: true } as const;
-  const [pending, requests, messages, orders, services, users, week, recentRequests] = await Promise.all([
-    supabase.from("appointments").select("id", count).eq("status", "PENDING"),
-    supabase.from("service_requests").select("id", count).eq("status", "PENDIENTE"),
-    supabase.from("contact_messages").select("id", count).eq("status", "NUEVO"),
-    supabase.from("digital_orders").select("id", count).eq("payment_status", "PENDING"),
+  const [work, services, users, week, recentRequests] = await Promise.all([
+    getPendingWork(supabase),
     supabase.from("services").select("id", count).eq("status", "ACTIVE"),
     supabase.from("profiles").select("id", count),
     supabase
@@ -35,12 +33,9 @@ async function Dashboard() {
       .order("created_at", { ascending: false })
       .limit(5),
   ]);
-  const failed = [pending, requests, messages, orders, services, users, week, recentRequests].some((result) => result.error);
+  const failed = [services, users, week, recentRequests].some((result) => result.error) || work.some((item) => item.value === null);
   const metrics = [
-    { label: "Citas por confirmar", value: pending.count, href: "/admin/citas", icon: "appointments" },
-    { label: "Solicitudes pendientes", value: requests.count, href: "/admin/solicitudes", icon: "requests" },
-    { label: "Mensajes nuevos", value: messages.count, href: "/admin/mensajes", icon: "messages" },
-    { label: "Pagos por verificar", value: orders.count, href: "/admin/pedidos-digitales", icon: "digitalOrders" },
+    ...work,
     { label: "Servicios activos", value: services.count, href: "/admin/servicios", icon: "services" },
     { label: "Usuarios", value: users.count, href: "/admin/usuarios", icon: "users" },
   ] as const;

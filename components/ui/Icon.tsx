@@ -19,6 +19,7 @@ const paths = {
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14 M20 20l-4-4",
   edit: "M4 20l1-4L16 5l3 3L8 19z M14 7l3 3",
   delete: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5",
+  bell: "M6 9a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17S6 14.5 6 9z M10 20a2.3 2.3 0 0 0 4 0",
   menu: "M4 7h16 M4 12h16 M4 17h16",
   close: "M6 6l12 12 M18 6 6 18",
   arrow: "M5 12h14 M13 6l6 6-6 6",

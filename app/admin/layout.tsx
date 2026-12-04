@@ -1,16 +1,18 @@
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 import AdminShell from "@/components/admin/AdminShell";
+import { getPendingWork } from "@/lib/admin/notifications";
 import { requireAdmin } from "@/lib/auth/identity";
 
 export const instant = false;
 
 async function ProtectedAdminArea({ children }: { children: ReactNode }) {
-  const { profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin();
   return (
     <AdminShell
       userName={profile.full_name ?? ""}
       email={profile.email}
+      work={await getPendingWork(supabase)}
     >
       {children}
     </AdminShell>
