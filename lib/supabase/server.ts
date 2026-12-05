@@ -1,12 +1,15 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
 import { requireSupabaseConfig } from "./config";
 
 export async function createClient() {
   const { url, publishableKey } = requireSupabaseConfig();
+  // Supabase reads the current time to check the session, which cannot be prerendered.
+  await io();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(url, publishableKey, {
