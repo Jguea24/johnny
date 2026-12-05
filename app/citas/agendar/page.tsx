@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getSiteTexts } from "@/lib/site-settings";
 import BookingForm from "@/components/appointments/BookingForm";
 import { WhatsAppLink } from "@/components/contact/WhatsAppButton";
+import Avatar from "@/components/ui/Avatar";
 import { getAuthenticatedUserId } from "@/lib/auth/identity";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,6 +34,7 @@ export default async function AgendarCitaPage() {
   return (
     <>
       <header className="mb-8">
+        {firstName ? <Avatar name={firstName} className="mb-3 size-14 text-2xl" /> : null}
         <h1 className="break-words text-2xl font-semibold text-slate-900 sm:text-3xl">
           {firstName ? `${texts.booking_greeting}, ${firstName}` : texts.booking_title}
         </h1>

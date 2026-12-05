@@ -3,9 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import MobileMenu from "@/components/layout/MobileMenu";
-import { useTexts } from "@/components/texts/TextsProvider";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import Navigation, { links } from "@/components/layout/Navigation";
 
@@ -36,13 +35,13 @@ function useActiveLink() {
   return links.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`))?.href;
 }
 
-export default function Header({ siteTitle }: { siteTitle: string }) {
-  return <HeaderView siteTitle={siteTitle} active={useActiveLink()} />;
+type HeaderProps = { siteTitle: string; bookingLink: ReactNode };
+
+export default function Header(props: HeaderProps) {
+  return <HeaderView {...props} active={useActiveLink()} />;
 }
 
-export function HeaderView({ siteTitle, active }: { siteTitle: string; active?: string }) {
-  const texts = useTexts();
-
+export function HeaderView({ siteTitle, bookingLink, active }: HeaderProps & { active?: string }) {
   return (
     <header
       className="sticky top-0 z-50 border-b border-slate-200 bg-white pt-[env(safe-area-inset-top)]"
@@ -55,7 +54,7 @@ export function HeaderView({ siteTitle, active }: { siteTitle: string; active?: 
         </Link>
         <Navigation active={active} />
         <ThemeToggle />
-        <Link href="/citas" className="button-secondary shrink-0">{texts.nav_book}</Link>
+        {bookingLink}
         <MobileMenu active={active} />
       </div>
     </header>
